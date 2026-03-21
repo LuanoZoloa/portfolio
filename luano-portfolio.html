@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Luano Zoloa — UX & Product Designer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+/* ─── RESET + ROOT ──────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #0e0e0f;
+  --bg2:     #141416;
+  --bg3:     #1a1a1d;
+  --card:    #f5f3ef;
+  --card2:   #eeeae3;
+  --text:    #e8e4dc;
+  --text2:   #a09890;
+  --text3:   #5a5550;
+  --accent:  #c8b89a;
+  --accent2: #7fb5b0;
+  --line:    rgba(255,255,255,0.07);
+  --serif:   'DM Serif Display', Georgia, serif;
+  --sans:    'DM Sans', system-ui, sans-serif;
+  --r:       16px;
+  --r-sm:    10px;
+  --ease:    cubic-bezier(.16,1,.3,1);
+}
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+::selection { background: var(--accent2); color: #0e0e0f; }
+a { color: inherit; text-decoration: none; }
+
+/* ─── CUSTOM CURSOR ─────────────────────────────── */
+#cursor {
+  position: fixed; top: 0; left: 0; z-index: 9999;
+  pointer-events: none; mix-blend-mode: difference;
+}
+#cursor-dot {
+  width: 8px; height: 8px; background: #fff; border-radius: 50%;
+  position: absolute; transform: translate(-50%,-50%);
+  transition: width .2s var(--ease), height .2s var(--ease), opacity .2s;
+}
+#cursor-ring {
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,255,255,0.5); border-radius: 50%;
+  position: absolute; transform: translate(-50%,-50%);
+  transition: width .35s var(--ease), height .35s var(--ease),
+              border-color .3s, transform .35s var(--ease);
+}
+body:has(a:hover) #cursor-ring,
+body:has(button:hover) #cursor-ring {
+  width: 52px; height: 52px; border-color: rgba(255,255,255,0.8);
+}
+
+/* ─── GRAIN OVERLAY ─────────────────────────────── */
+body::before {
+  content: '';
+  position: fixed; inset: 0; z-index: 9990; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+  opacity: 0.025;
+}
+
+/* ─── NAV ───────────────────────────────────────── */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  height: 64px;
+  background: rgba(14,14,15,0); backdrop-filter: blur(0px);
+  transition: background .4s, backdrop-filter .4s, box-shadow .4s;
+  border-bottom: 1px solid transparent;
+}
+nav.scrolled {
+  background: rgba(14,14,15,0.85);
+  backdrop-filter: blur(20px) saturate(1.4);
+  border-bottom-color: var(--line);
+  box-shadow: 0 1px 0 var(--line);
+}
+.nav-brand {
+  font-family: var(--serif); font-size: 17px; letter-spacing: -.01em;
+  color: var(--text); cursor: none;
+}
+.nav-links { display: flex; gap: 36px; align-items: center; }
+.nav-links a {
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  letter-spacing: .04em; text-transform: uppercase;
+  transition: color .2s; position: relative; cursor: none;
+}
+.nav-links a::after {
+  content: ''; position: absolute; bottom: -3px; left: 0; right: 100%;
+  height: 1px; background: var(--accent);
+  transition: right .3s var(--ease);
+}
+.nav-links a:hover { color: var(--text); }
+.nav-links a:hover::after { right: 0; }
+.nav-cta {
+  font-size: 12px; font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--bg) !important;
+  background: var(--text); padding: 9px 20px;
+  border-radius: 999px; transition: background .2s, transform .2s !important;
+  cursor: none !important;
+}
+.nav-cta::after { display: none !important; }
+.nav-cta:hover { background: var(--accent) !important; transform: scale(1.03); }
+
+/* ─── SECTIONS TOGGLE ───────────────────────────── */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ─── HERO ──────────────────────────────────────── */
+#hero {
+  min-height: 100vh; display: flex; align-items: center;
+  padding: 120px 52px 80px;
+  position: relative; overflow: hidden;
+}
+.hero-bg-grid {
+  position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 80px 80px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 0%, transparent 80%);
+}
+.hero-glow {
+  position: absolute; top: -30%; right: -10%; width: 700px; height: 700px;
+  background: radial-gradient(circle, rgba(127,181,176,0.07) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+.hero-glow2 {
+  position: absolute; bottom: -20%; left: -5%; width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(200,184,154,0.05) 0%, transparent 65%);
+  pointer-events: none; z-index: 0;
+}
+.hero-inner {
+  position: relative; z-index: 1;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;
+}
+.hero-left { }
+.hero-eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--accent2);
+  margin-bottom: 28px;
+}
+.hero-eyebrow::before {
+  content: ''; width: 24px; height: 1px; background: var(--accent2);
+}
+.hero-h1 {
+  font-family: var(--serif); font-size: clamp(52px, 7vw, 88px);
+  line-height: .95; letter-spacing: -.02em;
+  color: var(--text); margin-bottom: 24px;
+}
+.hero-h1 em { font-style: italic; color: var(--accent); }
+.hero-sub {
+  font-size: 17px; font-weight: 300; color: var(--text2);
+  line-height: 1.65; max-width: 420px; margin-bottom: 44px;
+}
+.hero-actions { display: flex; gap: 14px; align-items: center; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--text); color: var(--bg);
+  font-size: 14px; font-weight: 600; letter-spacing: .02em;
+  padding: 14px 28px; border-radius: 999px;
+  transition: background .2s, transform .2s var(--ease), gap .2s; cursor: none;
+  border: none;
+}
+.btn-primary:hover { background: var(--accent); transform: translateY(-2px); gap: 14px; }
+.btn-ghost {
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  border: 1px solid var(--line); padding: 13px 24px; border-radius: 999px;
+  transition: border-color .2s, color .2s; cursor: none;
+}
+.btn-ghost:hover { border-color: rgba(255,255,255,.25); color: var(--text); }
+
+/* hero right — photo */
+.hero-right { display: flex; justify-content: center; position: relative; }
+.hero-photo-wrap {
+  position: relative; width: 380px; height: 480px;
+}
+.hero-photo-bg {
+  position: absolute; inset: 0; border-radius: 24px 24px 160px 24px;
+  background: linear-gradient(135deg, var(--bg3) 0%, #1e1e22 100%);
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+.hero-photo-bg::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(127,181,176,.08) 0%, transparent 50%, rgba(200,184,154,.06) 100%);
+}
+.photo-placeholder {
+  position: absolute; inset: 0; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 16px;
+}
+.photo-avatar {
+  width: 120px; height: 120px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg3), #252528);
+  border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 48px; color: var(--text2);
+  position: relative; overflow: hidden;
+}
+.photo-avatar::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(127,181,176,.15), rgba(200,184,154,.1));
+}
+.photo-name-tag {
+  background: rgba(255,255,255,.06); border: 1px solid var(--line);
+  padding: 10px 18px; border-radius: 999px; font-size: 13px; color: var(--text2);
+}
+.hero-photo-card {
+  position: absolute; bottom: 28px; left: -32px;
+  background: var(--bg3); border: 1px solid var(--line);
+  border-radius: 14px; padding: 16px 20px; min-width: 180px;
+  backdrop-filter: blur(12px);
+}
+.hero-photo-card-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+.hero-photo-card-val { font-size: 22px; font-weight: 600; color: var(--text); }
+.hero-photo-card-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+.hero-photo-card2 {
+  position: absolute; top: 28px; right: -28px;
+  background: var(--accent2); border-radius: 14px;
+  padding: 14px 18px; backdrop-filter: blur(12px);
+}
+.hero-photo-card2 .label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(14,14,15,.6); margin-bottom: 4px; }
+.hero-photo-card2 .val { font-size: 19px; font-weight: 600; color: #0e0e0f; }
+.hero-photo-card2 .sub { font-size: 11px; color: rgba(14,14,15,.6); margin-top: 2px; }
+.hero-scroll-hint {
+  position: absolute; bottom: 40px; left: 52px; z-index: 1;
+  display: flex; align-items: center; gap: 10px;
+  font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--text3);
+}
+.scroll-line { width: 40px; height: 1px; background: var(--text3); position: relative; overflow: hidden; }
+.scroll-line::after {
+  content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+  background: var(--accent); animation: scroll-move 2s ease-in-out infinite;
+}
+@keyframes scroll-move { 0%{left:-100%} 100%{left:100%} }
+
+/* ─── SECTION HEADER ────────────────────────────── */
+.sec-header { max-width: 1200px; margin: 0 auto 60px; }
+.sec-label {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--accent2); margin-bottom: 16px;
+}
+.sec-label::before { content: ''; width: 20px; height: 1px; background: var(--accent2); }
+.sec-h2 {
+  font-family: var(--serif); font-size: clamp(36px, 5vw, 56px);
+  line-height: 1.05; letter-spacing: -.02em; color: var(--text);
+}
+.sec-h2 em { font-style: italic; color: var(--accent); }
+.sec-desc { font-size: 16px; font-weight: 300; color: var(--text2); max-width: 480px; margin-top: 16px; line-height: 1.7; }
+
+/* ─── PORTFOLIO SECTION ─────────────────────────── */
+#portfolio-section {
+  padding: 120px 52px;
+  background: linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+}
+.projects-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+/* Featured first card */
+.project-card:first-child { grid-column: 1 / -1; }
+
+.project-card {
+  background: var(--card);
+  border-radius: 20px;
+  overflow: hidden;
+  cursor: none;
+  transition: transform .4s var(--ease), box-shadow .4s var(--ease);
+  position: relative;
+}
+.project-card:hover { transform: translateY(-6px); box-shadow: 0 32px 64px rgba(0,0,0,.5); }
+.card-visual {
+  height: 220px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+.project-card:first-child .card-visual { height: 280px; }
+.card-visual-icon {
+  font-size: 72px; opacity: .85; position: relative; z-index: 1;
+  transition: transform .4s var(--ease);
+}
+.project-card:hover .card-visual-icon { transform: scale(1.1) translateY(-4px); }
+.card-visual-blur {
+  position: absolute; inset: -20px;
+  filter: blur(60px); opacity: .4;
+  transition: opacity .4s;
+  font-size: 160px; display: flex; align-items: center; justify-content: center;
+  pointer-events: none;
+}
+.project-card:hover .card-visual-blur { opacity: .55; }
+.card-body { padding: 24px 28px 28px; }
+.card-tag {
+  display: inline-block; font-size: 10px; font-weight: 700;
+  letter-spacing: .1em; text-transform: uppercase;
+  padding: 4px 10px; border-radius: 6px; margin-bottom: 12px;
+}
+.tag-ux { background: rgba(127,181,176,.15); color: #2a7a75; }
+.tag-concept { background: rgba(200,184,154,.2); color: #8a6f40; }
+.card-title { font-family: var(--serif); font-size: 26px; color: #1a1816; line-height: 1.1; margin-bottom: 8px; }
+.project-card:first-child .card-title { font-size: 32px; }
+.card-desc { font-size: 14px; color: #6a6460; line-height: 1.6; margin-bottom: 20px; }
+.card-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 13px; font-weight: 600; color: #1a1816;
+  transition: gap .2s var(--ease); cursor: none;
+}
+.card-link:hover { gap: 10px; }
+.card-link::after {
+  content: '→'; transition: transform .2s var(--ease);
+}
+.card-link:hover::after { transform: translateX(2px); }
+
+/* Card color schemes */
+.vc-tripgo    { background: linear-gradient(135deg, #c8e6e4 0%, #a8d4d2 100%); }
+.vc-gymflow   { background: linear-gradient(135deg, #d4c8e6 0%, #b8a8d4 100%); }
+.vc-foodz     { background: linear-gradient(135deg, #e6d4c8 0%, #d4b8a8 100%); }
+.vc-audiochef { background: linear-gradient(135deg, #c8d4e6 0%, #a8b8d4 100%); }
+.vc-nativa    { background: linear-gradient(135deg, #c8e6d4 0%, #a8d4b8 100%); }
+
+/* ─── ABOUT ─────────────────────────────────────── */
+#about-section {
+  padding: 120px 52px;
+  background: var(--bg2);
+}
+.about-grid {
+  max-width: 1200px; margin: 0 auto;
+  display: grid; grid-template-columns: 1fr 1.4fr;
+  gap: 80px; align-items: start;
+}
+.about-photo-col { position: sticky; top: 120px; }
+.about-photo-wrap {
+  border-radius: 20px; overflow: hidden;
+  background: linear-gradient(135deg, var(--bg3), #1e1e22);
+  border: 1px solid var(--line);
+  height: 520px; display: flex; align-items: center; justify-content: center;
+  position: relative;
+}
+.about-photo-wrap::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(127,181,176,.08) 0%, transparent 60%);
+}
+.about-avatar-large {
+  width: 160px; height: 160px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--bg3), #252528);
+  border: 2px solid var(--line); display: flex; align-items: center; justify-content: center;
+  font-family: var(--serif); font-size: 64px; color: var(--text2); position: relative; z-index: 1;
+}
+.about-content { }
+.about-text p { font-size: 16px; font-weight: 300; color: var(--text2); line-height: 1.8; margin-bottom: 20px; }
+.about-text p strong { color: var(--text); font-weight: 500; }
+.divider-ornament { width: 48px; height: 2px; background: var(--accent); margin: 36px 0; }
+
+/* Skills */
+.skills-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.skill-pill {
+  font-size: 13px; font-weight: 500;
+  padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--line); color: var(--text2);
+  transition: background .2s, color .2s, border-color .2s;
+}
+.skill-pill:hover { background: var(--accent2); color: var(--bg); border-color: var(--accent2); }
+.skill-pill.learning { border-style: dashed; color: var(--text3); font-style: italic; }
+.skill-pill.learning:hover { background: rgba(200,184,154,.1); color: var(--accent); border-color: var(--accent); }
+
+/* Contact bar */
+.contact-bar {
+  margin-top: 48px; padding: 28px; border-radius: 16px;
+  background: var(--bg3); border: 1px solid var(--line);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.contact-item {
+  display: flex; align-items: center; gap: 14px;
+  font-size: 14px; color: var(--text2);
+  transition: color .2s; cursor: none;
+}
+.contact-item:hover { color: var(--text); }
+.contact-icon {
+  width: 36px; height: 36px; border-radius: 10px;
+  background: var(--bg2); border: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 16px; flex-shrink: 0;
+}
+.contact-item a { color: inherit; }
+
+/* ─── PROJECT DETAIL PAGE ───────────────────────── */
+#project-page {
+  padding: 120px 52px 80px;
+  min-height: 100vh;
+}
+.project-detail-inner { max-width: 860px; margin: 0 auto; }
+.back-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13px; font-weight: 500; color: var(--text3);
+  margin-bottom: 52px; cursor: none;
+  transition: color .2s, gap .2s;
+}
+.back-btn:hover { color: var(--text); gap: 12px; }
+.back-btn::before { content: '←'; }
+.project-detail-header { margin-bottom: 60px; }
+.project-detail-visual {
+  width: 100%; height: 320px; border-radius: 20px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 100px; margin-bottom: 48px; position: relative; overflow: hidden;
+}
+.project-detail-visual .card-visual-blur { font-size: 300px; opacity: .35; }
+.project-meta {
+  display: flex; gap: 32px; margin-bottom: 24px;
+}
+.project-meta-item { }
+.project-meta-label { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--text3); margin-bottom: 4px; }
+.project-meta-val { font-size: 14px; font-weight: 500; color: var(--text2); }
+.project-detail-h1 {
+  font-family: var(--serif); font-size: clamp(40px, 6vw, 64px);
+  line-height: 1.0; letter-spacing: -.02em; color: var(--text); margin-bottom: 16px;
+}
+.project-detail-desc { font-size: 18px; font-weight: 300; color: var(--text2); line-height: 1.7; max-width: 620px; }
+
+.detail-section { margin-bottom: 56px; }
+.detail-section-label {
+  font-size: 10px; letter-spacing: .12em; text-transform: uppercase; color: var(--accent2);
+  margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+}
+.detail-section-label::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.detail-section h3 { font-family: var(--serif); font-size: 28px; color: var(--text); margin-bottom: 14px; }
+.detail-section p { font-size: 15px; font-weight: 300; color: var(--text2); line-height: 1.75; margin-bottom: 12px; }
+.detail-section ul { padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+.detail-section ul li {
+  font-size: 15px; font-weight: 300; color: var(--text2); line-height: 1.7;
+  padding-left: 20px; position: relative;
+}
+.detail-section ul li::before { content: '·'; position: absolute; left: 6px; color: var(--accent); font-size: 18px; top: -1px; }
+.wireframe-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr);
+  gap: 12px; margin-top: 20px;
+}
+.wireframe-frame {
+  background: var(--bg3); border: 1px solid var(--line); border-radius: 12px;
+  height: 160px; display: flex; flex-direction: column; align-items: center;
+  justify-content: center; gap: 8px; color: var(--text3);
+  font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+}
+.wireframe-frame-icon { font-size: 28px; }
+.design-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px;
+}
+.design-frame {
+  border-radius: 12px; overflow: hidden; height: 180px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px; position: relative;
+}
+.design-frame .card-visual-blur { font-size: 120px; }
+.learnings-list {
+  display: flex; flex-direction: column; gap: 12px; margin-top: 8px;
+}
+.learning-item {
+  background: var(--bg3); border: 1px solid var(--line); border-radius: 12px;
+  padding: 16px 20px;
+}
+.learning-item-n { font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: var(--accent2); margin-bottom: 4px; }
+.learning-item-t { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+.learning-item-d { font-size: 13px; font-weight: 300; color: var(--text2); line-height: 1.6; }
+
+/* ─── FOOTER ────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--line);
+  padding: 32px 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg);
+}
+.footer-brand { font-family: var(--serif); font-size: 15px; color: var(--text2); }
+.footer-copy { font-size: 12px; color: var(--text3); }
+
+/* ─── SCROLL ANIMATIONS ─────────────────────────── */
+.reveal {
+  opacity: 0; transform: translateY(28px);
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: .1s; }
+.reveal-delay-2 { transition-delay: .2s; }
+.reveal-delay-3 { transition-delay: .3s; }
+.reveal-delay-4 { transition-delay: .4s; }
+.reveal-delay-5 { transition-delay: .5s; }
+
+/* ─── HERO ENTRANCE ─────────────────────────────── */
+.hero-anim { opacity: 0; transform: translateY(32px); }
+.hero-anim-r { opacity: 0; transform: translateX(32px); }
+
+/* ─── RESPONSIVE ────────────────────────────────── */
+@media (max-width: 900px) {
+  nav { padding: 0 24px; }
+  #hero { padding: 100px 24px 60px; }
+  .hero-inner { grid-template-columns: 1fr; gap: 48px; }
+  .hero-right { display: none; }
+  #portfolio-section, #about-section, #project-page { padding: 80px 24px; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card:first-child { grid-column: 1; }
+  .about-grid { grid-template-columns: 1fr; }
+  .about-photo-col { position: static; }
+  footer { padding: 24px; flex-direction: column; gap: 8px; text-align: center; }
+  .wireframe-grid { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 500px) {
+  .hero-h1 { font-size: 44px; }
+  .project-meta { flex-wrap: wrap; gap: 16px; }
+  .wireframe-grid { grid-template-columns: 1fr; }
+  .design-grid { grid-template-columns: 1fr; }
+}
+
+/* reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"><div id="cursor-dot"></div><div id="cursor-ring"></div></div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a class="nav-brand" href="#" onclick="showPage('home')">Luano Zoloa</a>
+  <div class="nav-links">
+    <a href="#" onclick="showPage('home'); scrollToPortfolio(); return false;">Portfolio</a>
+    <a href="#" onclick="showPage('about'); return false;">Sobre mí</a>
+    <a href="#" class="nav-cta" onclick="showPage('about'); return false;">Contacto</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- HOME PAGE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page active" id="page-home">
+
+  <!-- HERO -->
+  <section id="hero">
+    <div class="hero-bg-grid"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-glow2"></div>
+    <div class="hero-inner">
+      <div class="hero-left">
+        <div class="hero-eyebrow hero-anim">Disponible para proyectos</div>
+        <h1 class="hero-h1 hero-anim" style="animation-delay:.1s">
+          Diseño que<br><em>convierte.</em>
+        </h1>
+        <p class="hero-sub hero-anim" style="animation-delay:.2s">
+          Soy Luano Zoloa, diseñador UX & Product. Creo experiencias digitales claras, funcionales y memorables para productos que importan.
+        </p>
+        <div class="hero-actions hero-anim" style="animation-delay:.3s">
+          <button class="btn-primary" onclick="scrollToPortfolio()">Ver proyectos →</button>
+          <a href="#" class="btn-ghost" onclick="showPage('about'); return false;">Sobre mí</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="hero-photo-wrap">
+          <div class="hero-photo-bg hero-anim-r" style="animation-delay:.2s">
+            <div class="photo-placeholder">
+              <div class="photo-avatar">L</div>
+              <div class="photo-name-tag">Luano Zoloa · UX Designer</div>
+            </div>
+          </div>
+          <div class="hero-photo-card hero-anim" style="animation-delay:.5s">
+            <div class="hero-photo-card-label">Proyectos</div>
+            <div class="hero-photo-card-val">5+</div>
+            <div class="hero-photo-card-sub">Apps & productos</div>
+          </div>
+          <div class="hero-photo-card2 hero-anim-r" style="animation-delay:.6s">
+            <div class="label">Enfoque</div>
+            <div class="val">Product</div>
+            <div class="sub">UX · UI · Strategy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-scroll-hint">
+      <div class="scroll-line"></div>
+      Scroll
+    </div>
+  </section>
+
+  <!-- PORTFOLIO -->
+  <section id="portfolio-section">
+    <div class="sec-header reveal">
+      <div class="sec-label">Trabajo seleccionado</div>
+      <h2 class="sec-h2">Mi <em>portafolio</em></h2>
+      <p class="sec-desc">Proyectos de diseño UX/UI enfocados en producto digital, accesibilidad y experiencias que funcionan.</p>
+    </div>
+
+    <div class="projects-grid">
+
+      <!-- TripGo — featured -->
+      <div class="project-card reveal" onclick="showProject('tripgo')" style="cursor:none">
+        <div class="card-visual vc-tripgo">
+          <div class="card-visual-blur">✈️</div>
+          <div class="card-visual-icon">✈️</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-ux">UX/UI Design</span>
+          <div class="card-title">TripGo</div>
+          <div class="card-desc">App de viajes express que simplifica la planificación de itinerarios. Reservas, alojamiento y actividades en un solo flujo intuitivo.</div>
+          <span class="card-link">Ver proyecto</span>
+        </div>
+      </div>
+
+      <!-- GymFlow -->
+      <div class="project-card reveal reveal-delay-1" onclick="showProject('gymflow')" style="cursor:none">
+        <div class="card-visual vc-gymflow">
+          <div class="card-visual-blur">💪</div>
+          <div class="card-visual-icon">💪</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-ux">UX/UI Design</span>
+          <div class="card-title">GymFlow</div>
+          <div class="card-desc">App de rutinas de gimnasio con seguimiento de progreso, planes personalizables y comunidad integrada.</div>
+          <span class="card-link">Ver proyecto</span>
+        </div>
+      </div>
+
+      <!-- Foodz -->
+      <div class="project-card reveal reveal-delay-2" onclick="showProject('foodz')" style="cursor:none">
+        <div class="card-visual vc-foodz">
+          <div class="card-visual-blur">🍜</div>
+          <div class="card-visual-icon">🍜</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-concept">Concept</span>
+          <div class="card-title">Foodz</div>
+          <div class="card-desc">App de comida con foco en descubrir restaurantes locales, pedidos express y experiencia visual de alto impacto.</div>
+          <span class="card-link">Ver proyecto</span>
+        </div>
+      </div>
+
+      <!-- AudioChef -->
+      <div class="project-card reveal reveal-delay-1" onclick="showProject('audiochef')" style="cursor:none">
+        <div class="card-visual vc-audiochef">
+          <div class="card-visual-blur">🎧</div>
+          <div class="card-visual-icon">🎧</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-ux">UX/UI Design</span>
+          <div class="card-title">AudioChef</div>
+          <div class="card-desc">App accesible de recetas con guía de voz paso a paso. Diseñada para personas con discapacidad visual o motriz.</div>
+          <span class="card-link">Ver proyecto</span>
+        </div>
+      </div>
+
+      <!-- Nativa -->
+      <div class="project-card reveal reveal-delay-2" onclick="showProject('nativa')" style="cursor:none">
+        <div class="card-visual vc-nativa">
+          <div class="card-visual-blur">🌿</div>
+          <div class="card-visual-icon">🌿</div>
+        </div>
+        <div class="card-body">
+          <span class="card-tag tag-concept">Concept</span>
+          <div class="card-title">Nativa</div>
+          <div class="card-desc">Ecommerce sustentable con productos de origen local. Diseño editorial, checkout optimizado y huella ambiental visible.</div>
+          <span class="card-link">Ver proyecto</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">Luano Zoloa</div>
+    <div class="footer-copy">© 2025 · UX & Product Designer</div>
+  </footer>
+
+</div><!-- /page-home -->
+
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- ABOUT PAGE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-about">
+
+  <section id="about-section">
+    <div class="about-grid">
+
+      <div class="about-photo-col">
+        <div class="about-photo-wrap">
+          <div class="about-avatar-large">L</div>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <div class="sec-label reveal">Sobre mí</div>
+        <h2 class="sec-h2 reveal" style="margin-bottom:32px">Diseño con<br><em>propósito.</em></h2>
+
+        <div class="about-text">
+          <p class="reveal">
+            Soy <strong>Luano Zoloa</strong>, diseñador UX & Product con base en comunicación digital. Trabajo en la intersección entre la experiencia del usuario y los objetivos del negocio, creando interfaces que no solo se ven bien, sino que funcionan.
+          </p>
+          <p class="reveal">
+            Mi enfoque es <strong>sistémico y orientado a resultados</strong>. Antes de abrir Figma, entiendo el problema. Después diseño con claridad: arquitectura de información sólida, flujos sin fricciones y una visual que refuerza la confianza.
+          </p>
+          <p class="reveal">
+            Disfruto especialmente los proyectos de <strong>producto digital</strong>: apps, webs de servicio, sistemas de diseño. Lugares donde el diseño tiene impacto directo en cómo las personas interactúan con algo que usan a diario.
+          </p>
+        </div>
+
+        <div class="divider-ornament reveal"></div>
+
+        <div class="reveal">
+          <h3 style="font-family:var(--serif);font-size:22px;color:var(--text);margin-bottom:16px">Skills</h3>
+          <div class="skills-grid">
+            <span class="skill-pill">UX Design</span>
+            <span class="skill-pill">UI Design</span>
+            <span class="skill-pill">Figma</span>
+            <span class="skill-pill">Prototyping</span>
+            <span class="skill-pill">Wireframing</span>
+            <span class="skill-pill">Design Systems</span>
+            <span class="skill-pill">Branding</span>
+          </div>
+        </div>
+
+        <div class="reveal" style="margin-top:24px">
+          <h3 style="font-family:var(--serif);font-size:18px;color:var(--text2);margin-bottom:14px;font-style:italic">Actualmente aprendiendo</h3>
+          <div class="skills-grid">
+            <span class="skill-pill learning">Product Strategy</span>
+            <span class="skill-pill learning">UX Writing</span>
+            <span class="skill-pill learning">Motion UI</span>
+          </div>
+        </div>
+
+        <div class="divider-ornament reveal"></div>
+
+        <div class="reveal">
+          <h3 style="font-family:var(--serif);font-size:22px;color:var(--text);margin-bottom:16px">Contacto</h3>
+          <div class="contact-bar">
+            <a class="contact-item" href="mailto:luano@example.com">
+              <div class="contact-icon">✉️</div>
+              luano@example.com
+            </a>
+            <a class="contact-item" href="https://linkedin.com" target="_blank">
+              <div class="contact-icon">💼</div>
+              linkedin.com/in/luanozoloa
+            </a>
+            <div class="contact-item">
+              <div class="contact-icon">📍</div>
+              Argentina · Disponible remoto
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-brand">Luano Zoloa</div>
+    <div class="footer-copy">© 2025 · UX & Product Designer</div>
+  </footer>
+
+</div><!-- /page-about -->
+
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- PROJECT DETAIL PAGE -->
+<!-- ══════════════════════════════════════════════ -->
+<div class="page" id="page-project">
+  <section id="project-page">
+    <div class="project-detail-inner" id="project-detail-content">
+      <!-- filled by JS -->
+    </div>
+  </section>
+  <footer>
+    <div class="footer-brand">Luano Zoloa</div>
+    <div class="footer-copy">© 2025 · UX & Product Designer</div>
+  </footer>
+</div>
+
+
+<!-- ══════════════════════════════════════════════ -->
+<!-- SCRIPTS -->
+<!-- ══════════════════════════════════════════════ -->
+<script>
+
+/* ── Cursor ──────────────────────────────────────── */
+const dot = document.getElementById('cursor-dot');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+(function animCursor() {
+  rx += (mx - rx) * .12;
+  ry += (my - ry) * .12;
+  dot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+  ring.style.transform = `translate(${rx}px,${ry}px) translate(-50%,-50%)`;
+  requestAnimationFrame(animCursor);
+})();
+
+/* ── Navbar scroll ───────────────────────────────── */
+const navbar = document.getElementById('navbar');
+window.addEventListener('scroll', () => {
+  navbar.classList.toggle('scrolled', window.scrollY > 20);
+}, { passive: true });
+
+/* ── Hero entrance animation ─────────────────────── */
+window.addEventListener('load', () => {
+  document.querySelectorAll('.hero-anim').forEach((el, i) => {
+    el.style.transition = `opacity .7s cubic-bezier(.16,1,.3,1) ${0.1 + i*0.1}s, transform .7s cubic-bezier(.16,1,.3,1) ${0.1 + i*0.1}s`;
+    setTimeout(() => { el.style.opacity = 1; el.style.transform = 'translateY(0)'; }, 60);
+  });
+  document.querySelectorAll('.hero-anim-r').forEach((el, i) => {
+    el.style.transition = `opacity .8s cubic-bezier(.16,1,.3,1) ${0.25 + i*0.12}s, transform .8s cubic-bezier(.16,1,.3,1) ${0.25 + i*0.12}s`;
+    setTimeout(() => { el.style.opacity = 1; el.style.transform = 'translateX(0)'; }, 60);
+  });
+});
+
+/* ── Scroll reveal ───────────────────────────────── */
+const revealObs = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObs.unobserve(e.target); } });
+}, { threshold: 0.12 });
+function attachReveal() { document.querySelectorAll('.reveal').forEach(el => revealObs.observe(el)); }
+attachReveal();
+
+/* ── Page switching ──────────────────────────────── */
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-'+name).classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(attachReveal, 100);
+  return false;
+}
+
+function scrollToPortfolio() {
+  showPage('home');
+  setTimeout(() => {
+    document.getElementById('portfolio-section').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+/* ── Project data ────────────────────────────────── */
+const projects = {
+  tripgo: {
+    emoji: '✈️', bgClass: 'vc-tripgo',
+    tag: 'UX/UI Design', tagClass: 'tag-ux',
+    name: 'TripGo',
+    desc: 'App de viajes express que simplifica la planificación de itinerarios. Reservas, alojamiento y actividades en un solo flujo intuitivo.',
+    rol: 'UX Designer · UI Designer',
+    duracion: '6 semanas',
+    problema: 'Los viajeros frecuentes perdían horas coordinando vuelos, hoteles y actividades en múltiples apps. El proceso era fragmentado, frustrante y propenso a errores de sincronización.',
+    problema2: 'La oportunidad era clara: centralizar toda la planificación en un flujo único, donde cada paso llevara naturalmente al siguiente.',
+    solucion: 'Un onboarding orientado por destino que lleva al usuario de la idea del viaje al itinerario completo en menos de 5 minutos. Reservas, alojamiento y actividades conectadas con lógica de fechas automática.',
+    proceso: ['Onboarding', 'Búsqueda', 'Itinerario'],
+    disenio: ['vc-tripgo', 'vc-tripgo'],
+    aprendizajes: [
+      { t: 'Menos opciones, más velocidad', d: 'Reducir las opciones visibles al mismo tiempo mejoró las métricas de completación del flujo en los test de usabilidad.' },
+      { t: 'El mapa como centro', d: 'Los usuarios querían ver sus actividades en el mapa antes de confirmarlas. Reordenar este paso aumentó la confianza al reservar.' },
+      { t: 'Iteración rápida > perfección inicial', d: 'El prototipo de papel reveló problemas de flujo que el wireframe digital no había detectado.' },
+    ]
+  },
+  gymflow: {
+    emoji: '💪', bgClass: 'vc-gymflow',
+    tag: 'UX/UI Design', tagClass: 'tag-ux',
+    name: 'GymFlow',
+    desc: 'App de rutinas de gimnasio con seguimiento de progreso, planes personalizables y comunidad integrada.',
+    rol: 'UX Designer · UI Designer',
+    duracion: '8 semanas',
+    problema: 'Las apps de fitness existentes son complejas, llenas de información técnica que abruma al usuario no experto. La curva de aprendizaje hace que muchos abandonen en la primera semana.',
+    problema2: 'Se necesitaba una app que se sintiera como tener un entrenador personal: directa, motivante y que creciera con el usuario.',
+    solucion: 'Dashboard centrado en "la rutina de hoy" con solo tres acciones principales. Los planes se ajustan automáticamente según el progreso. La comunidad es opcional y no invasiva.',
+    proceso: ['Dashboard', 'Rutina activa', 'Progreso'],
+    disenio: ['vc-gymflow', 'vc-gymflow'],
+    aprendizajes: [
+      { t: 'Un objetivo por pantalla', d: 'Cada screen tiene una única acción principal. La densidad de información alta correlacionó con abandono en los tests.' },
+      { t: 'La motivación se diseña', d: 'Los micro-mensajes de progreso ("+2kg en press banca este mes") fueron el feature más valorado en las entrevistas.' },
+      { t: 'Accesibilidad desde el primer día', d: 'Diseñar con contraste WCAG AA desde el prototipo evitó correcciones costosas en etapas finales.' },
+    ]
+  },
+  foodz: {
+    emoji: '🍜', bgClass: 'vc-foodz',
+    tag: 'Concept', tagClass: 'tag-concept',
+    name: 'Foodz',
+    desc: 'App de comida con foco en descubrir restaurantes locales, pedidos express y experiencia visual de alto impacto.',
+    rol: 'UX Designer · Visual Designer',
+    duracion: '4 semanas',
+    problema: 'Las apps de delivery están optimizadas para la plataforma (comisiones, publicidad) y no para el descubrimiento genuino. Los restaurantes locales quedan sepultados por cadenas patrocinadas.',
+    problema2: 'El proyecto explora cómo sería una app si el usuario y el restaurante local fueran los verdaderos protagonistas.',
+    solucion: 'Exploración visual-first con fotos editoriales de platos, sistema de "estado del restaurante" en tiempo real y checkout de 2 pasos sin cuenta obligatoria.',
+    proceso: ['Explorar', 'Detalle plato', 'Checkout'],
+    disenio: ['vc-foodz', 'vc-foodz'],
+    aprendizajes: [
+      { t: 'La foto vende', d: 'El tamaño y la calidad de las imágenes fue el factor número uno en la intención de compra durante los tests.' },
+      { t: 'Checkout sin fricción', d: 'Eliminar el registro obligatorio aumentó significativamente la tasa de finalización en el prototipo.' },
+      { t: 'El tiempo importa', d: 'Mostrar el tiempo de entrega estimado en el primer scroll (no enterrado en el checkout) fue un cambio pequeño con gran impacto percibido.' },
+    ]
+  },
+  audiochef: {
+    emoji: '🎧', bgClass: 'vc-audiochef',
+    tag: 'UX/UI Design', tagClass: 'tag-ux',
+    name: 'AudioChef',
+    desc: 'App accesible de recetas con guía de voz paso a paso, diseñada para personas con discapacidad visual o motriz.',
+    rol: 'UX Researcher · UX/UI Designer',
+    duracion: '10 semanas',
+    problema: 'Las apps de recetas no consideran a usuarios con discapacidad visual o motriz. Leer una pantalla mientras cocinás con las manos sucias o sin buena visión es un obstáculo real y frecuente.',
+    problema2: 'La accesibilidad no fue un add-on: fue el punto de partida del diseño. Todo el sistema fue pensado desde "sin tocar la pantalla".',
+    solucion: 'Interfaz por voz con comandos simples ("siguiente paso", "repetir", "pausa"). Pantalla con texto de alto contraste, tipo grande y jerarquía extrema. Compatible con lector de pantalla nativo.',
+    proceso: ['Home accesible', 'Selección', 'Modo cocina'],
+    disenio: ['vc-audiochef', 'vc-audiochef'],
+    aprendizajes: [
+      { t: 'Diseñar para el caso extremo beneficia a todos', d: 'La guía por voz, pensada para accesibilidad, fue el feature más pedido también por usuarios sin discapacidad.' },
+      { t: 'Tests con usuarios reales desde temprano', d: 'Testear con dos usuarios con discapacidad visual en la fase de wireframe cambió completamente la arquitectura de información.' },
+      { t: 'Contraste no es optional', d: 'El ratio WCAG AAA (7:1) fue el mínimo. Cada elemento fue revisado con simuladores de distintas condiciones visuales.' },
+    ]
+  },
+  nativa: {
+    emoji: '🌿', bgClass: 'vc-nativa',
+    tag: 'Concept', tagClass: 'tag-concept',
+    name: 'Nativa',
+    desc: 'Ecommerce sustentable con productos de origen local, diseño editorial y checkout optimizado.',
+    rol: 'UX Designer · Visual Designer · Brand',
+    duracion: '5 semanas',
+    problema: 'Los ecommerce sustentables suelen comunicar sus valores de forma torpe: mucho texto verde, poca claridad en los productos y un checkout que no genera confianza.',
+    problema2: 'Nativa parte de la pregunta: ¿cómo sería un ecommerce sustentable si el diseño fuera tan cuidado como los productos que vende?',
+    solucion: 'Diseño editorial inspirado en revistas de producto. Huella ambiental visible en cada item. Checkout en 3 pasos con resumen lateral persistente y cero campos innecesarios.',
+    proceso: ['Home editorial', 'Producto', 'Checkout'],
+    disenio: ['vc-nativa', 'vc-nativa'],
+    aprendizajes: [
+      { t: 'La confianza se construye visualmente', d: 'El diseño editorial y la transparencia en la huella ambiental correlacionaron con mayor intención de compra en los tests.' },
+      { t: 'Checkout como experiencia, no como obstáculo', d: 'Reducir los campos de checkout de 14 a 7 sin perder la información necesaria fue el desafío más interesante del proyecto.' },
+      { t: 'El branding afecta el UX', d: 'Definir la paleta y el tono de voz antes de los wireframes aceleró todas las decisiones de diseño posteriores.' },
+    ]
+  },
+};
+
+function showProject(id) {
+  const p = projects[id];
+  const html = `
+    <a class="back-btn" onclick="showPage('home'); return false;">Volver a Portfolio</a>
+
+    <div class="project-detail-header">
+      <div class="project-detail-visual ${p.bgClass}">
+        <div class="card-visual-blur">${p.emoji}</div>
+        <div style="font-size:90px;position:relative;z-index:1">${p.emoji}</div>
+      </div>
+
+      <div class="project-meta">
+        <div class="project-meta-item">
+          <div class="project-meta-label">Tipo</div>
+          <div class="project-meta-val">${p.tag}</div>
+        </div>
+        <div class="project-meta-item">
+          <div class="project-meta-label">Rol</div>
+          <div class="project-meta-val">${p.rol}</div>
+        </div>
+        <div class="project-meta-item">
+          <div class="project-meta-label">Duración</div>
+          <div class="project-meta-val">${p.duracion}</div>
+        </div>
+      </div>
+
+      <h1 class="project-detail-h1">${p.name}</h1>
+      <p class="project-detail-desc">${p.desc}</p>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-label">01 Problema</div>
+      <h3>¿Qué no funcionaba?</h3>
+      <p>${p.problema}</p>
+      <p>${p.problema2}</p>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-label">02 Solución</div>
+      <h3>¿Cómo lo resolví?</h3>
+      <p>${p.solucion}</p>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-label">03 Proceso — Wireframes</div>
+      <h3>Exploración y estructura</h3>
+      <p>Empecé con sketches en papel para validar el flujo antes de digitalizar. Luego wireframes de baja fidelidad en Figma para iteración rápida con feedback temprano.</p>
+      <div class="wireframe-grid">
+        ${p.proceso.map(s => `
+          <div class="wireframe-frame">
+            <div class="wireframe-frame-icon">⬜</div>
+            ${s}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-label">04 Diseño Final</div>
+      <h3>Alta fidelidad</h3>
+      <p>Prototipo navegable con sistema de diseño documentado, especificaciones para desarrollo y guía de componentes.</p>
+      <div class="design-grid">
+        ${p.disenio.map((cls, i) => `
+          <div class="design-frame ${cls}">
+            <div class="card-visual-blur">${p.emoji}</div>
+            <div style="font-size:48px;position:relative;z-index:1">${p.emoji}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+
+    <div class="detail-section">
+      <div class="detail-section-label">05 Aprendizajes</div>
+      <h3>Qué me llevé del proyecto</h3>
+      <div class="learnings-list">
+        ${p.aprendizajes.map((a, i) => `
+          <div class="learning-item">
+            <div class="learning-item-n">0${i+1}</div>
+            <div class="learning-item-t">${a.t}</div>
+            <div class="learning-item-d">${a.d}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+  document.getElementById('project-detail-content').innerHTML = html;
+  showPage('project');
+  setTimeout(attachReveal, 100);
+}
+</script>
+</body>
+</html>
