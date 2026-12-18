@@ -43,34 +43,28 @@
 
   <section class="work" id="propuestas" aria-labelledby="work-t">
     <div class="wrap">
-      <div class="work-head">
-        <h2 id="work-t">Propuestas</h2>
-        <p class="muted">Cada una está viva: podés navegarla, tocar los botones y verla en el celular.</p>
+      <h2 id="work-t" class="work-title">Nuestros proyectos</h2>
+      <div class="tabs-row">
+        <button class="arrow" type="button" data-prev aria-label="Proyecto anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div class="tabs" role="tablist" aria-label="Elegí un proyecto" data-tabs></div>
+        <button class="arrow" type="button" data-next aria-label="Proyecto siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
-      <div class="tabs" role="tablist" aria-label="Elegí un negocio" data-tabs></div>
     </div>
 
     <div class="wrap stage" data-stage>
-      <aside class="info" aria-live="polite">
+      <div class="info" aria-live="polite">
         <div class="info-main">
-          <p class="info-count"><span data-count>01</span> / <span data-total>06</span></p>
-          <h3 class="info-name" data-name></h3>
+          <h3 class="sr-only" data-name></h3>
+          <img class="info-logo" alt="" data-logo>
           <p class="info-kind" data-kind></p>
         </div>
         <ul class="info-points" data-points></ul>
-        <div class="info-side">
-          <a class="btn btn--brand" data-open target="_blank" rel="noopener">Abrir la web completa</a>
-          <div class="info-nav">
-            <button class="round" type="button" data-prev aria-label="Propuesta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
-            <button class="round" type="button" data-next aria-label="Propuesta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
-          </div>
-        </div>
-      </aside>
+      </div>
 
       <div class="views">
         <div class="switch" role="group" aria-label="Qué ver" data-viewswitch>
           <button type="button" data-view="web" aria-pressed="true">Web</button>
-          <button type="button" data-view="feed" aria-pressed="false" data-feedbtn>Instagram</button>
+          <button type="button" data-view="feed" aria-pressed="false">Instagram</button>
         </div>
 
         <div class="web" data-webpane>
@@ -81,21 +75,34 @@
           <div class="browser" data-browser data-mode="desktop">
             <div class="browser-bar"><i></i><i></i><i></i><span class="browser-url" data-url></span></div>
             <div class="browser-view" data-viewport>
-              <iframe title="Vista de la propuesta" data-frame loading="lazy"></iframe>
+              <iframe title="Vista del proyecto" data-frame loading="lazy"></iframe>
               <div class="loader" data-loader><span></span></div>
             </div>
           </div>
+          <div class="web-actions"><a class="btn btn--brand" data-open target="_blank" rel="noopener">Abrir la web completa</a></div>
         </div>
 
         <div class="phone-col" data-feedpane>
           <div class="phone">
             <div class="ig">
-              <div class="ig-top"><b data-handle></b></div>
+              <div class="ig-top"><span data-handle></span><svg class="ig-verified" data-verified viewBox="0 0 24 24" aria-label="Verificada"><path fill="#3897F0" d="M12 1.5l2.6 1.9 3.2-.1 1 3 2.6 1.9-1 3 1 3-2.6 1.9-1 3-3.2-.1L12 22.5l-2.6-1.9-3.2.1-1-3L2.6 15.8l1-3-1-3 2.6-1.9 1-3 3.2.1z"/><path d="M8 12.2l2.6 2.6L16.2 9" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
               <div class="ig-head">
                 <div class="ig-avatar"><img alt="" data-avatar></div>
-                <div class="ig-stats"><span><b data-posts>0</b>publicaciones</span></div>
+                <div class="ig-stats">
+                  <span><b data-stat="0"></b>publicaciones</span>
+                  <span><b data-stat="1"></b>seguidores</span>
+                  <span><b data-stat="2"></b>seguidos</span>
+                </div>
               </div>
-              <p class="ig-name" data-igname></p>
+              <div class="ig-bio">
+                <b data-igname></b>
+                <span class="ig-cat" data-igcat></span>
+                <p data-bio></p>
+                <span class="ig-link" data-iglink></span>
+              </div>
+              <div class="ig-btns"><span class="ig-btn ig-btn--blue">Seguir</span><span class="ig-btn">Mensaje</span><span class="ig-btn" data-igcta></span></div>
+              <div class="ig-hl" data-hl></div>
+              <div class="ig-gridbar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18"/></svg></div>
               <div class="ig-grid" data-grid></div>
             </div>
           </div>
@@ -106,27 +113,38 @@
 
   <section class="how" id="como" aria-labelledby="how-t">
     <div class="wrap">
-      <h2 id="how-t">Cómo trabajamos</h2>
+      <h2 id="how-t" class="center-title">Cómo trabajamos</h2>
       <ol class="steps">
-        <li class="step reveal"><span class="step-n">1</span><h3>Miramos tu web y tus redes</h3><p>Vemos qué información falta, qué está desactualizado y qué le cuesta a la gente encontrar desde el celular.</p></li>
-        <li class="step reveal"><span class="step-n">2</span><h3>Armamos la propuesta con tus datos</h3><p>Tus fotos, tus precios y tus horarios. Así ves cómo funcionaría de verdad antes de decidir nada.</p></li>
-        <li class="step reveal"><span class="step-n">3</span><h3>La llevamos a tu web y tu Instagram</h3><p>Si te gusta, la terminamos y la publicamos en tus canales oficiales. Después la podemos mantener al día.</p></li>
+        <li class="step reveal"><h3>Diagnóstico</h3><p>Analizamos la web y las redes actuales: qué información falta, qué está desactualizado y en qué punto se pierde la persona que quiere reservar o consultar.</p></li>
+        <li class="step reveal"><h3>Propuesta con datos reales</h3><p>Diseñamos la web y el feed con las fotos, los precios y los horarios del negocio. Así se puede ver y probar cómo funcionaría antes de tomar cualquier decisión.</p></li>
+        <li class="step reveal"><h3>Lanzamiento y seguimiento</h3><p>Terminamos el sitio, lo publicamos en los canales oficiales y, si el negocio lo necesita, lo mantenemos al día con precios, promociones y avisos.</p></li>
       </ol>
       <ul class="focus reveal">
-        <li><b>Reservas y consultas directas</b><span>Botones que llegan a WhatsApp con el mensaje ya armado</span></li>
-        <li><b>Pensada para el celular</b><span>Desde donde hoy se decide casi todo</span></li>
-        <li><b>Rápida</b><span>Livianas, sin plantillas pesadas ni popups</span></li>
-        <li><b>Imagen propia</b><span>Web y feed con la misma identidad</span></li>
+        <li><b>Diseño a medida</b><span>Cada sitio se diseña desde cero para el negocio, sin plantillas</span></li>
+        <li><b>Pensado para convertir</b><span>Reservas, entradas y consultas a un toque desde cualquier pantalla</span></li>
+        <li><b>Carga rápida</b><span>Sitios livianos que abren rápido incluso con datos móviles</span></li>
+        <li><b>Una sola identidad</b><span>La web y el Instagram comparten imagen, colores y tono</span></li>
       </ul>
     </div>
   </section>
 
   <section class="duo" id="nosotros" aria-labelledby="duo-t">
     <div class="wrap">
-      <h2 id="duo-t">Nosotros</h2>
+      <h2 id="duo-t" class="center-title">Nosotros</h2>
+      <p class="duo-intro reveal">Somos Luano y Catalina. Trabajamos juntos para que la presencia digital de cada negocio esté a la altura de lo que ofrece en persona: él diseña y desarrolla las webs, ella crea la identidad visual y el contenido para redes.</p>
       <div class="duo-grid">
-        <article class="person reveal"><h3>Luano Zoloa</h3><p class="person-role">Diseño UX/UI</p><p>Diseño y desarrollo las webs: que se entiendan rápido, que carguen rápido y que lleven a la consulta o la reserva.</p></article>
-        <article class="person reveal"><h3>Catalina Paoletti</h3><p class="person-role">Identidad visual</p><p>Diseño la imagen y el feed de Instagram, para que la marca se vea igual de cuidada en todos lados.</p></article>
+        <article class="person reveal">
+          <h3>Luano Zoloa</h3>
+          <p class="person-role">Diseñador UX/UI y desarrollador web · 22 años</p>
+          <p>Se encarga de la estrategia y el desarrollo de cada sitio. Analiza la web actual, define la estructura y los recorridos para que cada persona encuentre rápido lo que busca, y programa sitios a medida, livianos y pensados primero para el celular. Integra reservas, venta de entradas y WhatsApp para que cada visita pueda terminar en una consulta.</p>
+          <ul class="person-list"><li>Diseño UX/UI</li><li>Desarrollo web a medida</li><li>Reservas y ventas online</li></ul>
+        </article>
+        <article class="person reveal">
+          <h3>Catalina Paoletti</h3>
+          <p class="person-role">Diseñadora de identidad visual · 19 años</p>
+          <p>Construye la imagen de cada marca y la lleva a las redes. Define la línea gráfica, diseña el feed de Instagram, las portadas de destacadas y las piezas de cada temporada, para que el negocio se reconozca igual en la web y en el feed.</p>
+          <ul class="person-list"><li>Identidad visual</li><li>Diseño de feed y contenido</li><li>Piezas para campañas</li></ul>
+        </article>
       </div>
     </div>
   </section>

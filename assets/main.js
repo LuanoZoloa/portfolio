@@ -15,17 +15,25 @@ const PROJECTS = [
       'Servicios, actividades, restó y ubicación en un solo lugar',
       'Estado de la playa en tiempo real'
     ],
+    ig: { verified: false, stats: ['210', '5.5K', '520'], name: 'Via Mare - Balneario Necochea', cat: 'Playa',
+      bio: '🏖️ Balneario familiar en Necochea · Av. 2 N° 4475\n🌊 Alquiler de carpas, sombrillas y solárium\n🏊 Piscina · Kinder · Gastronomía · Actividades\n👇 Reservas de carpas para la temporada 2026/2027',
+      link: 'linktr.ee/balnearioviamare_reservas', cta: 'Reservar carpa',
+      hl: ['Precios y carpas', 'Reservas', 'Servicios', 'Restaurante', 'Actividades', 'Cómo llegar'] },
     feed: 9
   },
   {
     id: 'termas', name: 'Termas del Campo', kind: 'Complejo termal · Médano Blanco',
-    url: 'demos/termas/', logo: 'assets/logos/termas.png', color: '#14304D',
+    url: 'demos/termas/', logo: 'assets/logos/termas.svg', color: '#14304D',
     handle: 'termasdelcampo',
     points: [
       'Abierto o cerrado según el día y la hora, sin carteles que vencen',
       'Precios a la vista y compra de entradas desde la home',
       'Estado del camino en Cómo llegar'
     ],
+    ig: { verified: true, stats: ['1.379', '38,7 mil', '393'], name: 'Termas del Campo · Médano Blanco', cat: '',
+      bio: 'Descansá en modo natural 🌿 Conectados a la naturaleza\nTe esperan las #piscinas con #aguatermal, el #spa y la #gastronomía de campo\nParaje Médano Blanco, Necochea',
+      link: 'termasdelcampo.com/entradas', cta: 'Comprar entradas',
+      hl: ['Termas', 'Entradas', 'Spa & relax', 'Gastronomía', 'Escapadas', 'Cómo llegar'] },
     feed: 9
   },
   {
@@ -37,6 +45,10 @@ const PROJECTS = [
       'Horario de recepción que cambia solo con la temporada',
       'Reserva y disponibilidad a un toque'
     ],
+    ig: { verified: true, stats: ['994', '35,1 mil', '2.692'], name: 'Monte Pasubio Comunidad | Quequén', cat: '',
+      bio: 'Complejo de domos y glamping de mar en las dunas de Quequén 🌊\nBalneario, carpas, piscina, restaurante y tardes de surf 🏄\nAcceso directo de los domos a la playa',
+      link: 'montepasubio.com', cta: 'Reservar domo',
+      hl: ['Domos', 'Carpas', 'Restaurante', 'Surf', 'La playa', 'Balneario'] },
     feed: 9
   },
   {
@@ -48,6 +60,10 @@ const PROJECTS = [
       'Cada apart presentado con sus fotos y comodidades',
       'Promociones y reserva siempre a mano'
     ],
+    ig: { verified: false, stats: ['247', '13,3 mil', '61'], name: 'Las Barrancas Apart & Spa', cat: 'Hotel',
+      bio: 'Necochea | Club del Valle\nAparts de 1, 2 y 3 ambientes, con o sin parrilla\nSpa · Sauna · Pileta climatizada\nTodas las actividades · Desayuno',
+      link: 'apartlasbarrancas.com', cta: 'Contacto',
+      hl: ['Servicios', 'Aparts', 'Ubicación', 'Contacto', 'Reservas', 'Club del Valle'] },
     feed: 9
   },
   {
@@ -59,17 +75,24 @@ const PROJECTS = [
       'Deportes, colonia y salón de eventos, cada uno con su contacto',
       'Hacete socio siempre visible en el celular'
     ],
+    ig: { verified: false, stats: ['2.002', '9.334', '5.930'], name: 'Club Atlético del Valle', cat: 'Club deportivo',
+      bio: 'Necochea', link: 'clubdelvalle.com.ar', cta: 'Contacto',
+      hl: ['Colonia', 'Hockey', 'Fútbol', 'Salón', 'Barrancas', 'Tenis', 'Apart'] },
     feed: 9
   },
   {
     id: 'niken', name: 'Ñikén Hotel & Spa', kind: 'Hotel cuatro estrellas · Necochea',
-    url: 'demos/niken/', logo: 'assets/logos/niken.png', color: '#213A2C',
+    url: 'demos/niken/', logo: 'assets/logos/niken.svg', color: '#213A2C',
     handle: 'hotel.niken',
     points: [
       'Sitio completo de siete páginas',
       'Búsqueda de fechas y huéspedes que acompaña toda la navegación',
       'Spa, gastronomía y promociones con página propia'
     ],
+    ig: { verified: true, stats: ['364', '8.107', '94'], name: 'Ñikén Hotel & Spa', cat: 'Hotel',
+      bio: 'Hotel & Spa · Restaurante Azur\n📍 Calle 87 N° 335, Necochea\nAbierto todo el año · Habitaciones, piscina climatizada y spa',
+      link: 'hotelniken.com', cta: 'WhatsApp',
+      hl: ['Promociones', 'Habitaciones', 'Spa', 'Gastronomía', 'Reservas'] },
     feed: 9
   }
 ];
@@ -109,8 +132,8 @@ PROJECTS.forEach((p, i) => {
   b.className = 'tab'; b.type = 'button'; b.role = 'tab'; b.id = `tab-${p.id}`;
   b.setAttribute('aria-selected', 'false');
   const img = document.createElement('img'); img.src = p.logo; img.alt = '';
-  const s = document.createElement('span'); s.textContent = p.name;
-  b.append(img, s);
+  b.setAttribute('aria-label', p.name); b.title = p.name;
+  b.append(img);
   b.addEventListener('click', () => select(i, true));
   tabs.append(b);
 });
@@ -133,7 +156,6 @@ const grid = $('[data-grid]');
 let current = -1;
 let device = matchMedia('(max-width:720px)').matches ? 'mobile' : 'desktop';
 
-$('[data-total]').textContent = String(PROJECTS.length).padStart(2, '0');
 
 function fit() {
   const virtualW = device === 'mobile' ? 390 : 1440;
@@ -168,10 +190,27 @@ function renderFeed(p) {
   const hasFeed = typeof p.feed === 'number';
   views.classList.toggle('no-feed', !hasFeed);
   if (!hasFeed) { showView('web'); return; }
+  const ig = p.ig;
   $('[data-handle]').textContent = p.handle || p.name;
-  $('[data-igname]').textContent = p.name;
+  $('[data-verified]').hidden = !ig.verified;
   $('[data-avatar]').src = p.logo;
-  $('[data-posts]').textContent = p.feed;
+  $$('[data-stat]').forEach(el => { el.textContent = ig.stats[el.dataset.stat]; });
+  $('[data-igname]').textContent = ig.name;
+  $('[data-igcat]').textContent = ig.cat;
+  $('[data-bio]').textContent = ig.bio;
+  $('[data-iglink]').textContent = ig.link;
+  $('[data-igcta]').textContent = ig.cta;
+  const hl = $('[data-hl]'); hl.replaceChildren();
+  ig.hl.forEach((label, k) => {
+    const d = document.createElement('div');
+    const c = document.createElement('i');
+    c.style.backgroundImage = 'url(feeds/' + p.id + '-destacadas.webp)';
+    c.style.backgroundSize = (ig.hl.length * 100) + '% 100%';
+    c.style.backgroundPosition = (ig.hl.length > 1 ? (k / (ig.hl.length - 1)) * 100 : 0) + '% 0';
+    const t = document.createElement('span'); t.textContent = label;
+    d.append(c, t); hl.append(d);
+  });
+  $('.ig').scrollTop = 0;
   grid.replaceChildren();
   for (let i = 0; i < p.feed; i++) {
     const b = document.createElement('button'); b.type = 'button';
@@ -202,8 +241,8 @@ function select(i, fromUser) {
   $$('.tab', tabs)[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: fromUser ? 'smooth' : 'auto' });
 
   info.classList.remove('is-swapping'); void info.offsetWidth; info.classList.add('is-swapping');
-  $('[data-count]').textContent = String(i + 1).padStart(2, '0');
   $('[data-name]').textContent = p.name;
+  const lg = $('[data-logo]'); lg.src = p.logo; lg.alt = p.name;
   $('[data-kind]').textContent = p.kind;
   const ul = $('[data-points]'); ul.replaceChildren();
   p.points.forEach(t => { const li = document.createElement('li'); li.textContent = t; ul.append(li); });
