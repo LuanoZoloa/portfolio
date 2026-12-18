@@ -473,3 +473,4 @@ h2{font-size:clamp(32px,4.4vw,56px)}
   .tab{width:calc((100% - 10px) / 2);padding:8px 10px;scroll-snap-align:start}
   .tab img{max-width:100%}
 }
+.b-grid i{aspect-ratio:9/10}

@@ -152,9 +152,9 @@ function cam(mode, k) {
   scene.style.setProperty('--ty', c.ty + '%');
 }
 /* Proporción ancho/alto de cada publicación, tal cual vienen en los tableros de Catalina */
-const FEED_AR = { 'via-mare': 0.985, 'termas': 0.9474, 'monte-pasubio': 0.9511, 'las-barrancas': 0.8009, 'club-del-valle': 0.7965, 'niken': 1.0028 };
+const FEED_AR = { 'via-mare': 0.9, 'termas': 0.9, 'monte-pasubio': 0.9, 'las-barrancas': 0.9, 'club-del-valle': 0.9, 'niken': 0.9 };
 /* Muestra la publicación k cubriendo una casilla de proporción B */
-function post(el, id, k, B = 0.8) {
+function post(el, id, k, B = 0.9) {
   const T = FEED_AR[id] || 1, c = k % 3, r = Math.floor(k / 3);
   el.style.backgroundImage = 'url(feeds/' + id + '.jpg)';
   if (T > B) {
@@ -182,7 +182,7 @@ function stagger() {
 function dress(p) {
   build.style.setProperty('--brand-b', p.color);
   $$('.b-page .ph b', build).forEach((b, n) => photo(b, p, n));
-  $$('.b-grid b', build).forEach((b, n) => n < 9 ? post(b, p.id, n) : photo(b, p, n - 9 + 1));
+  $$('.b-grid b', build).forEach((b, n) => post(b, p.id, n < 9 ? n : (n * 4 + 1) % 9));
   [$('.b-logo b', build), $('.b-av b', build)].forEach(b => { b.style.backgroundImage = 'url(' + p.logo + ')'; b.style.backgroundSize = 'contain'; b.style.backgroundPosition = 'center'; });
   $$('.b-hl b', build).forEach((el, n) => {
     if (!p.ig) return;
@@ -221,7 +221,7 @@ function varyIG() {
   const p = pick(PROJECTS);
   for (let k = 0; k < 3; k++) {
     const b = pick($$('.b-grid b', build)), q = pick(PROJECTS);
-    if (Math.random() < .5) post(b, q.id, Math.floor(Math.random() * 9)); else photo(b, q, Math.floor(Math.random() * 10));
+    post(b, q.id, Math.floor(Math.random() * 9));
     bump(b.parentElement);
   }
   const hl = pick($$('.b-hl i', build));
