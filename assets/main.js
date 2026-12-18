@@ -111,24 +111,77 @@ const nav = $('[data-nav]');
 const onScroll = () => nav.classList.toggle('is-solid', scrollY > 30);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-/* Muro animado del hero: columnas de publicaciones reales */
-const wall = $('[data-wall]');
-const COLS = 9, ROWS = PROJECTS.length;
-for (let c = 0; c < COLS; c++) {
-  const col = document.createElement('div'); col.className = 'wall-col';
-  const items = [];
-  for (let k = 0; k < 7; k++) {
-    const r = (c + k * 2) % ROWS, x = (c * 4 + k * 5) % 9;
-    items.push([x, r]);
-  }
-  [...items, ...items].forEach(([x, r]) => {
-    const t = document.createElement('i');
-    t.style.backgroundPosition = `${(x / 8) * 100}% ${(r / (ROWS - 1)) * 100}%`;
-    col.append(t);
-  });
-  col.style.animationDelay = `-${c * 7}s`;
-  wall.append(col);
+/* Hero: se arma la web y el Instagram de cada proyecto, de arriba hacia abajo */
+const build = $('[data-build]');
+const scene = $('[data-scene]');
+const HERO_PICS = {
+  'via-mare': [5, 3, 7, 1], 'termas': [1, 3, 5, 7], 'monte-pasubio': [8, 1, 4, 3],
+  'las-barrancas': [4, 0, 2, 6], 'club-del-valle': [1, 5, 7, 3], 'niken': [7, 1, 3, 5]
+};
+const CAMS = [
+  { rx: 22, ry: -22, rz: 3, s: .92, ty: 2 },
+  { rx: 8, ry: 14, rz: -2, s: 1.02, ty: 0 },
+  { rx: 14, ry: -6, rz: 1, s: 1.1, ty: -2 },
+  { rx: 26, ry: 20, rz: -4, s: .95, ty: 3 }
+];
+function cam(k) {
+  const c = CAMS[k % CAMS.length];
+  scene.style.setProperty('--rx', c.rx + 'deg'); scene.style.setProperty('--ry', c.ry + 'deg');
+  scene.style.setProperty('--rz', c.rz + 'deg'); scene.style.setProperty('--s', c.s);
+  scene.style.setProperty('--ty', c.ty + '%');
 }
+function post(el, id, k) {
+  el.style.backgroundImage = 'url(feeds/' + id + '.jpg)';
+  el.style.backgroundPosition = (k % 3) * 50 + '% ' + Math.floor(k / 3) * 50 + '%';
+}
+/* Orden de aparición: de arriba hacia abajo en cada dispositivo */
+const order = (root) => $$('.el', root).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top || x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+function stagger() {
+  [$('.b-page', build), $('.b-screen', build)].forEach(root => order(root).forEach((el, n) => { el.style.transitionDelay = (n * 0.07) + 's'; }));
+}
+function dress(p) {
+  build.style.setProperty('--brand-b', p.color);
+  const pics = HERO_PICS[p.id] || [0, 1, 2, 3];
+  post($('.b-hero b', build), p.id, pics[0]);
+  $$('.b-cards b', build).forEach((b, n) => post(b, p.id, pics[n + 1]));
+  $$('.b-grid b', build).forEach((b, n) => post(b, p.id, n));
+  [$('.b-logo b', build), $('.b-av b', build)].forEach(b => { b.style.backgroundImage = 'url(' + p.logo + ')'; b.style.backgroundSize = 'contain'; b.style.backgroundPosition = 'center'; });
+  $$('.b-hl b', build).forEach((el, n) => {
+    if (!p.ig) return;
+    el.style.backgroundImage = 'url(feeds/' + p.id + '-destacadas.webp)';
+    el.style.backgroundSize = (p.ig.hl.length * 100) + '% 100%';
+    el.style.backgroundPosition = (Math.min(n, p.ig.hl.length - 1) / Math.max(1, p.ig.hl.length - 1)) * 100 + '% 0';
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+async function runBuild() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    dress(PROJECTS[0]); build.classList.add('s1', 's2', 's3'); return;
+  }
+  stagger();
+  let n = 0;
+  for (;;) {
+    const p = PROJECTS[n % PROJECTS.length];
+    build.classList.add('reset');
+    build.classList.remove('s1', 's2', 's3');
+    dress(p); cam(n * 2);
+    void build.offsetWidth;
+    build.classList.remove('reset');
+    await wait(60);
+    build.classList.remove('out');
+    await wait(400);
+    build.classList.add('s1');           /* boceto */
+    await wait(2300); cam(n * 2 + 1);
+    build.classList.add('s2');           /* cambian de forma */
+    await wait(2000);
+    build.classList.add('s3');           /* diseño final */
+    await wait(4200);
+    build.classList.add('out');
+    await wait(800);
+    n++;
+  }
+}
+runBuild();
 
 /* Pestañas */
 const tabs = $('[data-tabs]');
