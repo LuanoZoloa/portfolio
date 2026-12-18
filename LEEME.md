@@ -5,16 +5,14 @@ Web estática (HTML, CSS y JS sin dependencias) para mostrar todas las demos jun
 ## Qué hay
 - `demos/`: copia de cada demo (Via Mare, Termas v2, Monte Pasubio, Las Barrancas, Club del Valle y Ñikén versión 18/12).
 - `assets/logos/`: logos de las pestañas y la cinta del hero.
-- `feeds/<negocio>/`: acá van las imágenes de los feeds de Catalina.
+- `feeds/<negocio>.jpg`: el feed de cada negocio en una sola imagen (9 publicaciones en grilla de 3 x 3).
 
 ## Links directos
 Cada negocio abre con su propio link: `/#via-mare`, `/#termas`, `/#monte-pasubio`, `/#las-barrancas`, `/#club-del-valle`, `/#niken`.
 
-## Sumar un feed
-1. Copiar las imágenes a `feeds/<negocio>/` (por ejemplo 01.jpg, 02.jpg...). Formato 4:5 (1080 × 1350) queda perfecto.
-2. En `assets/main.js`, en ese negocio, poner los nombres en `feed: ['01.jpg', '02.jpg', ...]`.
-- `feed: null` oculta el Instagram de ese negocio. `feed: []` muestra casillas vacías: solo para revisar, no mandar así.
+## Cambiar un feed
+Armar una imagen de 2160 × 2160 con las 9 publicaciones en grilla de 3 × 3 (cada una de 720 × 720, la primera arriba a la izquierda) y guardarla como `feeds/<negocio>.jpg`. En `assets/main.js`, `feed: 9` lo muestra y `feed: null` lo oculta.
 
 ## Antes de mandar
-- Via Mare, Termas y Monte Pasubio todavía muestran "Feed en preparación".
+- Feeds cargados el 18/12 (recortados de los tableros de Catalina, 9 publicaciones cuadradas por negocio). Termas y Club del Valle todavía tienen textos "Lorem ipsum" en algunas publicaciones.
 - Si cambiás una demo original, volver a copiarla a `demos/`.

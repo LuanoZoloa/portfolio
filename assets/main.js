@@ -1,8 +1,8 @@
 /* Portfolio de propuestas
-   Para sumar el feed de un negocio: copiá las imágenes en feeds/<id>/ y
-   listá los nombres de archivo en "feed" (en el orden del feed, la primera es la más nueva).
-   feed: null  -> ese negocio no muestra Instagram
-   feed: []    -> muestra el teléfono con casillas vacías (solo para revisar, no mandar así) */
+   Feeds: una sola imagen por negocio en feeds/<id>.jpg, con las 9 publicaciones
+   en una grilla de 3 x 3 (cada una de 720 x 720). Así son menos archivos para subir.
+   feed: 9     -> muestra el feed
+   feed: null  -> ese negocio no muestra Instagram */
 const WA = '5492262369862';
 
 const PROJECTS = [
@@ -15,7 +15,7 @@ const PROJECTS = [
       'Servicios, actividades, restó y ubicación en un solo lugar',
       'Estado de la playa en tiempo real'
     ],
-    feed: []
+    feed: 9
   },
   {
     id: 'termas', name: 'Termas del Campo', kind: 'Complejo termal · Médano Blanco',
@@ -26,7 +26,7 @@ const PROJECTS = [
       'Precios a la vista y compra de entradas desde la home',
       'Estado del camino en Cómo llegar'
     ],
-    feed: []
+    feed: 9
   },
   {
     id: 'monte-pasubio', name: 'Monte Pasubio', kind: 'Comunidad · Quequén',
@@ -37,7 +37,7 @@ const PROJECTS = [
       'Horario de recepción que cambia solo con la temporada',
       'Reserva y disponibilidad a un toque'
     ],
-    feed: []
+    feed: 9
   },
   {
     id: 'las-barrancas', name: 'Las Barrancas', kind: 'Apart & Spa · Necochea',
@@ -48,29 +48,29 @@ const PROJECTS = [
       'Cada apart presentado con sus fotos y comodidades',
       'Promociones y reserva siempre a mano'
     ],
-    feed: null
+    feed: 9
   },
   {
     id: 'club-del-valle', name: 'Club del Valle', kind: 'Club social y deportivo · Necochea',
     url: 'demos/club-del-valle/', logo: 'assets/logos/club-del-valle.svg', color: '#1B2560',
-    handle: '',
+    handle: 'clubdelvalle.oficial',
     points: [
       'La historia del club desde 1946, primero',
       'Deportes, colonia y salón de eventos, cada uno con su contacto',
       'Hacete socio siempre visible en el celular'
     ],
-    feed: null
+    feed: 9
   },
   {
     id: 'niken', name: 'Ñikén Hotel & Spa', kind: 'Hotel cuatro estrellas · Necochea',
     url: 'demos/niken/', logo: 'assets/logos/niken.png', color: '#213A2C',
-    handle: '',
+    handle: 'hotel.niken',
     points: [
       'Sitio completo de siete páginas',
       'Búsqueda de fechas y huéspedes que acompaña toda la navegación',
       'Spa, gastronomía y promociones con página propia'
     ],
-    feed: null
+    feed: 9
   }
 ];
 
@@ -165,36 +165,28 @@ showView('web');
 frame.addEventListener('load', () => loader.classList.add('is-done'));
 
 function renderFeed(p) {
-  const hasFeed = Array.isArray(p.feed);
+  const hasFeed = typeof p.feed === 'number';
   views.classList.toggle('no-feed', !hasFeed);
   if (!hasFeed) { showView('web'); return; }
-  $('[data-handle]').textContent = p.handle || p.id;
+  $('[data-handle]').textContent = p.handle || p.name;
   $('[data-igname]').textContent = p.name;
   $('[data-avatar]').src = p.logo;
-  $('[data-posts]').textContent = p.feed.length;
+  $('[data-posts]').textContent = p.feed;
   grid.replaceChildren();
-  if (!p.feed.length) {
-    for (let i = 0; i < 9; i++) {
-      const d = document.createElement('div');
-      d.className = 'ph';
-      d.style.aspectRatio = '4/5';
-      d.style.background = `color-mix(in srgb, ${p.color} ${30 + (i % 4) * 15}%, #fff)`;
-      grid.append(d);
-    }
-    const n = document.createElement('p'); n.className = 'ig-empty';
-    n.textContent = 'Feed en preparación';
-    grid.append(n);
-    return;
-  }
-  p.feed.forEach((file, i) => {
+  for (let i = 0; i < p.feed; i++) {
     const b = document.createElement('button'); b.type = 'button';
     b.setAttribute('aria-label', `Ver publicación ${i + 1}`);
-    const img = document.createElement('img');
-    img.src = `feeds/${p.id}/${file}`; img.alt = ''; img.loading = 'lazy';
-    b.append(img);
+    b.className = 'post';
+    tile(b, p, i);
     b.addEventListener('click', () => openLightbox(p, i));
     grid.append(b);
-  });
+  }
+}
+
+/* Cada publicación es un recorte de la imagen 3 x 3 */
+function tile(el, p, i) {
+  el.style.backgroundImage = `url(feeds/${p.id}.jpg)`;
+  el.style.backgroundPosition = `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
 }
 
 function select(i, fromUser) {
@@ -244,7 +236,7 @@ const lb = $('[data-lightbox]'), lbImg = $('[data-lbimg]');
 let lbP = null, lbI = 0, lastFocus = null;
 function openLightbox(p, i) {
   lbP = p; lbI = i; lastFocus = document.activeElement;
-  lbImg.src = `feeds/${p.id}/${p.feed[i]}`;
+  tile(lbImg, p, i);
   lb.hidden = false; $('[data-lbclose]').focus();
   document.body.style.overflow = 'hidden';
 }
@@ -253,8 +245,8 @@ function closeLightbox() {
   if (lastFocus) lastFocus.focus();
 }
 function stepLightbox(d) {
-  lbI = (lbI + d + lbP.feed.length) % lbP.feed.length;
-  lbImg.src = `feeds/${lbP.id}/${lbP.feed[lbI]}`;
+  lbI = (lbI + d + lbP.feed) % lbP.feed;
+  tile(lbImg, lbP, lbI);
 }
 $('[data-lbclose]').addEventListener('click', closeLightbox);
 $('[data-lbprev]').addEventListener('click', () => stepLightbox(-1));
