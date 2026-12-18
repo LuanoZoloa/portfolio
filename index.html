@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Luano Zoloa y Catalina Paoletti · Webs y redes para negocios</title>
+<meta name="description" content="Propuestas de web e Instagram hechas con la información y las fotos reales de cada negocio. Recorrelas como si fueras un cliente.">
+<meta property="og:title" content="Webs y redes a la altura de tu negocio">
+<meta property="og:description" content="Propuestas de web e Instagram para balnearios, hoteles, termas y clubes.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<a class="skip" href="#propuestas">Ir a las propuestas</a>
+
+<header class="nav" data-nav>
+  <div class="wrap nav-in">
+    <a class="nav-brand" href="#top">Luano Zoloa <span aria-hidden="true">·</span> Catalina Paoletti</a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#propuestas">Propuestas</a>
+      <a href="#como">Cómo trabajamos</a>
+      <a href="#nosotros">Nosotros</a>
+    </nav>
+    <a class="btn btn--dark btn--sm" data-wa="Hola Luano, vi las propuestas y me gustaría una para mi negocio.">Escribinos</a>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap hero-in">
+      <h1 class="hero-title">Webs y redes a la altura de tu negocio</h1>
+      <p class="hero-sub">Diseñamos la web y el Instagram de cada lugar con su información y sus fotos reales. Elegí una propuesta y recorrela como si fueras un cliente.</p>
+      <div class="hero-actions">
+        <a class="btn btn--brand" href="#propuestas">Ver propuestas</a>
+        <a class="btn btn--ghost" data-wa="Hola Luano, vi las propuestas y me gustaría una para mi negocio.">Escribinos</a>
+      </div>
+    </div>
+    <div class="marquee" aria-label="Negocios con propuesta">
+      <div class="marquee-track" data-marquee></div>
+    </div>
+  </section>
+
+  <section class="work" id="propuestas" aria-labelledby="work-t">
+    <div class="wrap">
+      <div class="work-head">
+        <h2 id="work-t">Propuestas</h2>
+        <p class="muted">Cada una está viva: podés navegarla, tocar los botones y verla en el celular.</p>
+      </div>
+      <div class="tabs" role="tablist" aria-label="Elegí un negocio" data-tabs></div>
+    </div>
+
+    <div class="wrap stage" data-stage>
+      <aside class="info" aria-live="polite">
+        <div class="info-main">
+          <p class="info-count"><span data-count>01</span> / <span data-total>06</span></p>
+          <h3 class="info-name" data-name></h3>
+          <p class="info-kind" data-kind></p>
+        </div>
+        <ul class="info-points" data-points></ul>
+        <div class="info-side">
+          <a class="btn btn--brand" data-open target="_blank" rel="noopener">Abrir la web completa</a>
+          <div class="info-nav">
+            <button class="round" type="button" data-prev aria-label="Propuesta anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+            <button class="round" type="button" data-next aria-label="Propuesta siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="views">
+        <div class="switch" role="group" aria-label="Qué ver" data-viewswitch>
+          <button type="button" data-view="web" aria-pressed="true">Web</button>
+          <button type="button" data-view="feed" aria-pressed="false" data-feedbtn>Instagram</button>
+        </div>
+
+        <div class="web" data-webpane>
+          <div class="device-switch" role="group" aria-label="Dispositivo">
+            <button type="button" data-device="desktop" aria-pressed="true">Escritorio</button>
+            <button type="button" data-device="mobile" aria-pressed="false">Celular</button>
+          </div>
+          <div class="browser" data-browser data-mode="desktop">
+            <div class="browser-bar"><i></i><i></i><i></i><span class="browser-url" data-url></span></div>
+            <div class="browser-view" data-viewport>
+              <iframe title="Vista de la propuesta" data-frame loading="lazy"></iframe>
+              <div class="loader" data-loader><span></span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="phone-col" data-feedpane>
+          <div class="phone">
+            <div class="ig">
+              <div class="ig-top"><b data-handle></b></div>
+              <div class="ig-head">
+                <div class="ig-avatar"><img alt="" data-avatar></div>
+                <div class="ig-stats"><span><b data-posts>0</b>publicaciones</span></div>
+              </div>
+              <p class="ig-name" data-igname></p>
+              <div class="ig-grid" data-grid></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how" id="como" aria-labelledby="how-t">
+    <div class="wrap">
+      <h2 id="how-t">Cómo trabajamos</h2>
+      <ol class="steps">
+        <li class="step reveal"><span class="step-n">1</span><h3>Miramos tu web y tus redes</h3><p>Vemos qué información falta, qué está desactualizado y qué le cuesta a la gente encontrar desde el celular.</p></li>
+        <li class="step reveal"><span class="step-n">2</span><h3>Armamos la propuesta con tus datos</h3><p>Tus fotos, tus precios y tus horarios. Así ves cómo funcionaría de verdad antes de decidir nada.</p></li>
+        <li class="step reveal"><span class="step-n">3</span><h3>La llevamos a tu web y tu Instagram</h3><p>Si te gusta, la terminamos y la publicamos en tus canales oficiales. Después la podemos mantener al día.</p></li>
+      </ol>
+      <ul class="focus reveal">
+        <li><b>Reservas y consultas directas</b><span>Botones que llegan a WhatsApp con el mensaje ya armado</span></li>
+        <li><b>Pensada para el celular</b><span>Desde donde hoy se decide casi todo</span></li>
+        <li><b>Rápida</b><span>Livianas, sin plantillas pesadas ni popups</span></li>
+        <li><b>Imagen propia</b><span>Web y feed con la misma identidad</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="duo" id="nosotros" aria-labelledby="duo-t">
+    <div class="wrap">
+      <h2 id="duo-t">Nosotros</h2>
+      <div class="duo-grid">
+        <article class="person reveal"><h3>Luano Zoloa</h3><p class="person-role">Diseño UX/UI</p><p>Diseño y desarrollo las webs: que se entiendan rápido, que carguen rápido y que lleven a la consulta o la reserva.</p></article>
+        <article class="person reveal"><h3>Catalina Paoletti</h3><p class="person-role">Identidad visual</p><p>Diseño la imagen y el feed de Instagram, para que la marca se vea igual de cuidada en todos lados.</p></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" aria-labelledby="end-t">
+    <div class="wrap end-in reveal">
+      <h2 id="end-t">¿Querés ver cómo quedaría tu negocio?</h2>
+      <p>Escribinos y te armamos una propuesta con tu información real.</p>
+      <a class="btn btn--light" data-wa="Hola Luano, vi las propuestas y me gustaría una para mi negocio.">Escribinos por WhatsApp</a>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-in">
+    <p>Luano Zoloa · Catalina Paoletti</p>
+    <p class="muted">Las propuestas son demos hechas por nosotros. Las marcas, fotos y datos pertenecen a cada negocio.</p>
+  </div>
+</footer>
+
+<div class="lightbox" data-lightbox hidden role="dialog" aria-modal="true" aria-label="Publicación">
+  <button class="lb-close" type="button" data-lbclose aria-label="Cerrar">✕</button>
+  <button class="lb-arrow lb-prev" type="button" data-lbprev aria-label="Anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <img alt="" data-lbimg>
+  <button class="lb-arrow lb-next" type="button" data-lbnext aria-label="Siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+</div>
+
+<script src="assets/main.js"></script>
+</body>
+</html>
