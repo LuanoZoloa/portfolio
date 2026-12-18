@@ -114,10 +114,33 @@ addEventListener('scroll', onScroll, { passive: true }); onScroll();
 /* Hero: se arma la web y el Instagram de cada proyecto, de arriba hacia abajo */
 const build = $('[data-build]');
 const scene = $('[data-scene]');
-const HERO_PICS = {
-  'via-mare': [5, 3, 7, 1], 'termas': [1, 3, 5, 7], 'monte-pasubio': [8, 1, 4, 3],
-  'las-barrancas': [4, 0, 2, 6], 'club-del-valle': [1, 5, 7, 3], 'niken': [7, 1, 3, 5]
+/* Fotos en alta de cada proyecto (las mismas que usan las demos) */
+const WP_T = 'https://termasdelcampo.com/wp-content/uploads/';
+const WP_M = 'https://i0.wp.com/montepasubio.com/wp-content/uploads/';
+const WP_B = 'https://apartlasbarrancas.com/wp-content/uploads/2024/09/';
+const WP_C = 'https://clubdelvalle.com.ar/wp-content/uploads/2024/09/';
+const LB = '-aparts-las-barrancas-alquiler-temporario-spa-ribera-relax-necochea-buenos-aires-';
+const CS = 'Club-del-valle-socios-hacete-socio-momentos-las-barrancas-aparts-spa-conocer-complejo-necochea-buenos-aires-futbol-tenis-spa-pileta-basket-';
+const wix = id => 'https://static.wixstatic.com/media/0f5b1d_' + id + '~mv2.jpg/v1/fill/w_1400,h_1050,al_c,q_82,enc_auto/0f5b1d_' + id + '.jpg';
+const PHOTOS = {
+  'via-mare': ['hero', 'playa', 'pileta', 'resto', 'chicos', 'sombrilla', 'yoga', 'voley', 'arena', 'aquagym'].map(f => 'demos/via-mare/assets/img/' + f + '.jpg'),
+  'termas': ['2022/11/paralax2.jpg', '2024/07/pileta1.png', '2022/11/spa2.jpg', '2022/02/termas-11.jpg', '2022/02/termas-9.jpg', '2022/11/pileta2.png', '2022/02/yacuzzi.jpg', '2022/02/termas-4.jpg', '2022/11/pileta3.png'].map(f => WP_T + f),
+  'monte-pasubio': ['2025/01/Piscinas-Dron-scaled.jpg?w=1600&ssl=1', '2025/01/Playa-Monte-Pasubio-scaled.jpg?w=1400&ssl=1', '2024/10/Amanecer-Monte-Pasubio.jpg?w=1200&ssl=1', '2025/01/Exterior-Eco1.jpg?w=1170&ssl=1', '2024/10/OJO0601-scaled.jpg?w=1200&ssl=1', '2024/10/Balneario-Carpas-Monte-PAsubio-2020.jpg?resize=1000%2C668&ssl=1', '2019/09/burger-en-tani.jpg?ssl=1', '2025/01/Bajada-al-mar-1024x1024.jpg?ssl=1', '2021/12/DSC_0135-1.jpg?w=1170&ssl=1', '2021/12/frente-bungalows-1-al-5-1.jpg?resize=1000%2C668&ssl=1'].map(f => WP_M + f),
+  'las-barrancas': ['banner-principal-inicio-home-spa-sauna-Pileta-climatizada-jacuzzi' + LB + '1.jpg', 'Monoambiente' + LB + '1.jpg', 'Dos-ambientes' + LB + '1.jpg', 'tres-ambientes' + LB + '1.png', 'Pileta-climatizada-jacuzzi' + LB + '1.jpg', 'spa-sauna-Pileta-climatizada-jacuzzi' + LB + '6.jpg', 'Pileta-climatizada-jacuzzi' + LB + '3.jpg', 'botera-club-del-valle' + LB + '1.jpg', 'tenis-club-del-valle' + LB + '1.jpg', 'fogones-club-del-valle' + LB + '1.jpg'].map(f => WP_B + f),
+  'club-del-valle': [WP_C + 'banner-club-del-valle-slider-1-las-barrancas-aparts-spa-relax-temporada-alquiler-temporario-necochea-buenos-aires-hacete-socio-futbol-tenis-spa-pileta-basket-2.jpg', WP_C + CS + '2.jpg', WP_C + CS + '3.jpg', WP_C + CS + '4.jpg', WP_C + 'Club-del-valle-tenis-complejo-necochea-buenos-aires-futbol-3.jpg', WP_C + CS + '6.jpg', WP_C + CS + '7.jpg', WP_C + 'Club-del-valle-tenis-complejo-necochea-buenos-aires-futbol-6.jpg', WP_B + 'fogones-club-del-valle' + LB + '2.jpg', WP_B + 'banner-principal-inicio-home-spa-sauna-Pileta-climatizada-jacuzzi' + LB + '1.jpg'],
+  'niken': ['https://static.wixstatic.com/media/0f5b1d_4b1d15d7263240a1aaa5d737c411dcf7~mv2.jpg/v1/fill/w_1920,h_1080,al_c,q_82,enc_auto/0f5b1d_4b1d15d7263240a1aaa5d737c411dcf7.jpg'].concat(['2894627d230d45e2962086e76f434f76', '32b4f93db6984b7b8e4d578cb149febf', '6eeeaa7f35144a51a0a22af521c381bc', '8428c32716cd4b7b903d169832829235', '99f3af8e77a14b59ab8208ef8b2d0446', 'b0c89edd3738401b8ceec3dd3a437827', 'ce50493067e84fd592cf589e6207f85d', 'd3ab8a65ff3845a9bbaabf8be97810f1'].map(wix))
 };
+/* Se precargan; si alguna no llega, se usa una publicación del feed */
+const loaded = {};
+function preload(p) {
+  if (loaded[p.id]) return loaded[p.id];
+  loaded[p.id] = Promise.all((PHOTOS[p.id] || []).map(u => new Promise(r => {
+    const im = new Image(); im.decoding = 'async';
+    im.onload = () => r(u); im.onerror = () => r(null); im.src = u;
+  }))).then(list => list.filter(Boolean));
+  return loaded[p.id];
+}
+const ready = {};
 const CAMS = {
   web: [{ rx: 30, ry: -14, rz: -16, s: 1.45, ty: 6 }, { rx: 24, ry: -20, rz: -12, s: 1.3, ty: 2 }],
   ig: [{ rx: 26, ry: 16, rz: 14, s: 1.5, ty: 6 }, { rx: 20, ry: 22, rz: 10, s: 1.35, ty: 0 }]
@@ -130,19 +153,25 @@ function cam(mode, k) {
 }
 function post(el, id, k) {
   el.style.backgroundImage = 'url(feeds/' + id + '.jpg)';
+  el.style.backgroundSize = '300% 300%';
   el.style.backgroundPosition = (k % 3) * 50 + '% ' + Math.floor(k / 3) * 50 + '%';
 }
-/* Orden de aparición: de arriba hacia abajo en cada dispositivo */
-const order = (root) => $$('.el', root).sort((x, y) => x.getBoundingClientRect().top - y.getBoundingClientRect().top || x.getBoundingClientRect().left - y.getBoundingClientRect().left);
+function photo(el, p, k) {
+  const list = ready[p.id] || [];
+  if (!list.length) return post(el, p.id, k % 9);
+  el.style.backgroundImage = 'url("' + list[k % list.length] + '")';
+  el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center';
+}
+/* Orden de aparición: de arriba hacia abajo (sin contar la perspectiva) */
+function pos(el, root) { let y = 0, x = 0; while (el && el !== root) { y += el.offsetTop; x += el.offsetLeft; el = el.offsetParent; } return [y, x]; }
+const order = root => $$('.el', root).map(el => [pos(el, root), el]).sort((a, b) => a[0][0] - b[0][0] || a[0][1] - b[0][1]).map(a => a[1]);
 function stagger() {
-  [$('.b-page', build), $('.b-screen', build)].forEach(root => order(root).forEach((el, n) => { el.style.transitionDelay = (n * 0.07) + 's'; }));
+  [$('.b-page', build), $('.b-screen', build)].forEach(root => order(root).forEach((el, n) => { el.style.transitionDelay = (n * 0.03) + 's'; }));
 }
 function dress(p) {
   build.style.setProperty('--brand-b', p.color);
-  const pics = HERO_PICS[p.id] || [0, 1, 2, 3];
-  post($('.b-hero b', build), p.id, pics[0]);
-  $$('.b-cards b', build).forEach((b, n) => post(b, p.id, pics[n + 1]));
-  $$('.b-grid b', build).forEach((b, n) => post(b, p.id, n));
+  $$('.b-page .ph b', build).forEach((b, n) => photo(b, p, n));
+  $$('.b-grid b', build).forEach((b, n) => n < 9 ? post(b, p.id, n) : photo(b, p, n - 9 + 1));
   [$('.b-logo b', build), $('.b-av b', build)].forEach(b => { b.style.backgroundImage = 'url(' + p.logo + ')'; b.style.backgroundSize = 'contain'; b.style.backgroundPosition = 'center'; });
   $$('.b-hl b', build).forEach((el, n) => {
     if (!p.ig) return;
@@ -158,24 +187,32 @@ const PALETTE = ['#174A63', '#2E9CC4', '#C99A2E', '#14304D', '#B48A57', '#4F5D36
 
 function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
 
+/* Recorrido de la página: 0 = arriba, 1 = abajo */
+function scrollTo01(el, view, t, ms) {
+  const max = Math.max(0, el.offsetHeight - view.clientHeight * (view === $('.b-screen', build) ? .88 : .94));
+  el.style.transition = 'transform ' + ms + 'ms cubic-bezier(.45,.05,.25,1)';
+  el.style.transform = 'translateY(' + (-max * t).toFixed(1) + 'px)';
+}
+
 /* Web: los bloques se mueven y cambian de tamaño hasta encontrar su lugar */
 function explore(root, strength) {
   $$('.el', root).forEach((el, n) => {
-    el.style.transitionDelay = (n * 0.025) + 's';
+    el.style.transitionDelay = (n * 0.012) + 's';
     el.style.transform = `translate(${rnd(-strength, strength)}%, ${rnd(-strength * 1.6, strength * 1.6)}%) scale(${rnd(.7, 1.35).toFixed(2)}, ${rnd(.6, 1.4).toFixed(2)})`;
   });
 }
 function settle(root) {
-  $$('.el', root).forEach((el, n) => { el.style.transitionDelay = (n * 0.03) + 's'; el.style.transform = ''; });
+  $$('.el', root).forEach((el, n) => { el.style.transitionDelay = (n * 0.012) + 's'; el.style.transform = ''; });
 }
 
 /* Instagram: rotan fotos, colores de destacadas, publicaciones y botones */
 function varyIG() {
   const p = pick(PROJECTS);
-  const b = pick($$('.b-grid b', build));
-  post(b, pick(PROJECTS).id, Math.floor(Math.random() * 9)); bump(b.parentElement);
-  const b2 = pick($$('.b-grid b', build));
-  post(b2, pick(PROJECTS).id, Math.floor(Math.random() * 9)); bump(b2.parentElement);
+  for (let k = 0; k < 3; k++) {
+    const b = pick($$('.b-grid b', build)), q = pick(PROJECTS);
+    if (Math.random() < .5) post(b, q.id, Math.floor(Math.random() * 9)); else photo(b, q, Math.floor(Math.random() * 10));
+    bump(b.parentElement);
+  }
   const hl = pick($$('.b-hl i', build));
   hl.style.backgroundColor = pick(PALETTE);
   const hb = $('b', hl), q = pick(PROJECTS);
@@ -194,6 +231,7 @@ function resetTo(mode, p, k) {
   build.classList.remove('s1', 's2', 's3', 'vary');
   build.dataset.mode = mode;
   $$('.el', build).forEach(el => { el.style.transform = ''; el.style.backgroundColor = ''; el.classList.remove('bump'); });
+  [$('.b-page', build), $('.b-igflow', build)].forEach(el => { el.style.transition = 'none'; el.style.transform = ''; });
   dress(p); cam(mode, k);
   void build.offsetWidth;
   build.classList.remove('reset');
@@ -201,45 +239,58 @@ function resetTo(mode, p, k) {
 
 async function runBuild() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    ready[PROJECTS[0].id] = await preload(PROJECTS[0]);
     dress(PROJECTS[0]); build.classList.add('s1', 's2', 's3'); return;
   }
   let n = 0;
   for (;;) {
     const p = PROJECTS[n % PROJECTS.length];
-    const page = $('.b-page', build), screen = $('.b-screen', build);
+    ready[p.id] = await Promise.race([preload(p), wait(2500).then(() => [])]);
+    preload(PROJECTS[(n + 1) % PROJECTS.length]);
+    const page = $('.b-page', build), browser = $('.b-browser', build);
+    const flow = $('.b-igflow', build), screen = $('.b-screen', build);
 
-    /* --- La web se arma */
+    /* --- La web se arma: aparece de arriba hacia abajo mientras baja */
     resetTo('web', p, 0);
-    await wait(60); build.classList.remove('out');
-    stagger(); build.classList.add('s1');          /* aparecen de arriba hacia abajo */
-    await wait(1500); cam('web', 1);
-    explore(page, 18);                              /* se desplazan y cambian de tamaño */
-    await wait(900);
-    build.classList.add('s2'); explore(page, 10);   /* toman forma */
-    await wait(900);
-    settle(page);                                   /* vuelven a su lugar con rebote */
-    await wait(1100);
-    build.classList.add('s3');                      /* diseño final */
+    await wait(40); build.classList.remove('out');
+    stagger(); build.classList.add('s1');
+    scrollTo01(page, browser, 1, 1500);
+    await wait(1100); cam('web', 1);
+    explore(page, 16);                                /* se desplazan y cambian de tamaño */
+    await wait(500);
+    build.classList.add('s2'); explore(page, 8);      /* toman forma */
+    scrollTo01(page, browser, .35, 900);
+    await wait(500);
+    settle(page);                                     /* vuelven a su lugar con rebote */
+    await wait(550);
+    build.classList.add('s3'); cam('web', 0);         /* diseño final con fotos */
+    scrollTo01(page, browser, 0, 600);
+    await wait(700);
+    scrollTo01(page, browser, 1, 2900);               /* se recorre la página terminada */
     await wait(3000);
     build.classList.add('out');
-    await wait(700);
+    await wait(550);
 
     /* --- El Instagram se arma */
     resetTo('ig', p, 0);
-    await wait(60); build.classList.remove('out');
+    await wait(40); build.classList.remove('out');
     stagger(); build.classList.add('s1');
-    await wait(1300); cam('ig', 1);
+    await wait(900); cam('ig', 1);
     build.classList.add('s2');
-    await wait(500);
+    await wait(350);
     build.classList.add('s3', 'vary');
-    for (let t = 0; t < 12; t++) { varyIG(); await wait(230); }
+    scrollTo01(flow, screen, 1, 2600);
+    for (let t = 0; t < 16; t++) { varyIG(); await wait(160); }
     build.classList.remove('vary');
     $$('.b-hl i', build).forEach(el => { el.style.backgroundColor = ''; });
     dress(p);
-    $$('.b-grid i, .b-hl i, .b-av', build).forEach((el, k) => setTimeout(() => bump(el), k * 40));
-    await wait(3000);
+    scrollTo01(flow, screen, 0, 900);
+    $$('.b-grid i, .b-hl i, .b-av', build).forEach((el, k) => setTimeout(() => bump(el), k * 30));
+    await wait(1300);
+    scrollTo01(flow, screen, .55, 1800);
+    await wait(2000);
     build.classList.add('out');
-    await wait(700);
+    await wait(550);
     n++;
   }
 }

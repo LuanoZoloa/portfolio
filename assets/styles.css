@@ -251,7 +251,7 @@ h2{font-size:clamp(32px,4.4vw,56px)}
 .hero-wall{position:absolute;left:50%;top:50%;width:150vmax;display:flex;gap:14px;justify-content:center;transform:translate(-50%,-50%) rotate(-10deg)}
 .wall-col{flex:none;width:clamp(150px,13vw,230px);display:flex;flex-direction:column;gap:14px;animation:wall-up 70s linear infinite}
 .wall-col:nth-child(even){animation-name:wall-down;animation-duration:85s}
-.wall-col i{display:block;aspect-ratio:1/1;border-radius:14px;background:url(hero-mosaico.jpg) 0 0/900% 600% no-repeat}
+.wall-col i{display:block;aspect-ratio:1/1;border-radius:14px;}
 @keyframes wall-up{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 @keyframes wall-down{from{transform:translateY(-50%)}to{transform:translateY(0)}}
 .hero-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(10,12,15,.72) 0%,rgba(10,12,15,.82) 55%,rgba(10,12,15,.94) 100%)}
@@ -400,3 +400,52 @@ h2{font-size:clamp(32px,4.4vw,56px)}
 .build .b-hl i b{transition:opacity .25s}
 .build.vary .el b{transition:opacity .2s}
 .hero-title,.hero-sub{text-shadow:0 2px 30px rgba(0,0,0,.45)}
+
+/* Hero v4: páginas más largas que se recorren, fotos en alta */
+.b-browser{container-type:size}
+.b-page{inset:6% 0 auto;padding:1.6cqw 4cqw 3cqw;gap:2.2cqw;will-change:transform;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
+.b-nav{height:3.4cqw;flex:none}
+.b-links{height:1.4cqw}
+.b-hero{height:26cqw;flex:none}
+.build.s2 .b-hero{height:30cqw;border-radius:12px}
+.b-title{height:3cqw;flex:none}
+.b-sub{height:1.6cqw;flex:none}
+.b-cards{height:15cqw;flex:none;gap:2.4cqw}
+.build.s2 .b-cards{height:14cqw}
+.b-lines{height:3.2cqw;flex:none;gap:1.4cqw}
+.b-lines i{height:.9cqw}
+.b-split{display:grid;grid-template-columns:1.15fr 1fr;gap:4cqw;height:22cqw;flex:none;align-items:center}
+.b-simg{height:100%}
+.b-stext{display:flex;flex-direction:column;gap:1.3cqw}
+.b-stext i{display:block;height:1.1cqw}
+.b-stext .b-h2{height:2.6cqw;width:78%;margin-bottom:.8cqw}
+.b-stext .b-short{width:62%}
+.b-stext .b-pill{height:3cqw;width:30%;margin-top:1cqw}
+.b-stats4{display:grid;grid-template-columns:repeat(4,1fr);gap:2.4cqw;height:7cqw;flex:none}
+.b-stats4 i{display:block}
+.b-h2.b-center{height:2.6cqw;width:36%;align-self:center;flex:none;margin-top:1cqw}
+.b-gal{display:grid;grid-template-columns:1.3fr 1fr 1fr 1.3fr;gap:1.6cqw;height:15cqw;flex:none}
+.b-band{height:18cqw;flex:none}
+.b-foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:3cqw;height:6cqw;flex:none;align-items:center}
+.b-foot i{display:block;height:1.2cqw}
+.b-foot .b-flogo{height:4cqw}
+.build .ph b{background-size:cover;background-position:center}
+.build.s2 .b-pill{border-radius:999px}
+.build.s3 .b-stext i,.build.s3 .b-foot i{background-color:rgba(255,255,255,.55)}
+.build.s3 .b-h2{background-color:#fff}
+.build.s3 .b-stext .b-pill{background-color:var(--brand-b)}
+.build.s3 .b-stats4 i{background-color:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}
+.build.s3 .b-foot .b-flogo{background-color:rgba(255,255,255,.3)}
+
+.b-screen{container-type:size;display:block}
+.b-igflow{display:flex;flex-direction:column;gap:4.5cqw;will-change:transform;transition:transform 1.4s cubic-bezier(.45,.05,.25,1)}
+.b-ighead{height:24cqw;flex:none}
+.b-stats{height:8cqw}
+.b-bio{height:4.6cqw;flex:none}
+.b-igbtns{height:9cqw;flex:none}
+.b-hl{height:17cqw;flex:none}
+.b-grid{flex:none}
+.build .el{transition:opacity .35s ease,transform .55s cubic-bezier(.34,1.56,.64,1),border-color .4s,background-color .4s,border-radius .5s}
+.build .el b{transition:opacity .6s ease}
+.b-bar{position:relative;z-index:2;background:#1a1d22}
+.build.s3 .b-stats4 i{background:linear-gradient(#fff,#fff) 20% 32%/34% 20% no-repeat,linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.5)) 20% 72%/56% 10% no-repeat,rgba(255,255,255,.08)}
