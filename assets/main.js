@@ -151,10 +151,21 @@ function cam(mode, k) {
   scene.style.setProperty('--rz', c.rz + 'deg'); scene.style.setProperty('--s', c.s);
   scene.style.setProperty('--ty', c.ty + '%');
 }
-function post(el, id, k) {
+/* Proporción ancho/alto de cada publicación, tal cual vienen en los tableros de Catalina */
+const FEED_AR = { 'via-mare': 0.985, 'termas': 0.9474, 'monte-pasubio': 0.9511, 'las-barrancas': 0.8009, 'club-del-valle': 0.7965, 'niken': 1.0028 };
+/* Muestra la publicación k cubriendo una casilla de proporción B */
+function post(el, id, k, B = 0.8) {
+  const T = FEED_AR[id] || 1, c = k % 3, r = Math.floor(k / 3);
   el.style.backgroundImage = 'url(feeds/' + id + '.jpg)';
-  el.style.backgroundSize = '300% 300%';
-  el.style.backgroundPosition = (k % 3) * 50 + '% ' + Math.floor(k / 3) * 50 + '%';
+  if (T > B) {
+    const off = c * T + (T - B) / 2, range = 3 * T - B;
+    el.style.backgroundSize = 'auto 300%';
+    el.style.backgroundPosition = (off / range * 100).toFixed(2) + '% ' + r * 50 + '%';
+  } else {
+    const off = r / T + (1 / T - 1 / B) / 2, range = 3 / T - 1 / B;
+    el.style.backgroundSize = '300% auto';
+    el.style.backgroundPosition = c * 50 + '% ' + (off / range * 100).toFixed(2) + '%';
+  }
 }
 function photo(el, p, k) {
   const list = ready[p.id] || [];
@@ -396,6 +407,9 @@ function renderFeed(p) {
 /* Cada publicación es un recorte de la imagen 3 x 3 */
 function tile(el, p, i) {
   el.style.backgroundImage = `url(feeds/${p.id}.jpg)`;
+  el.style.backgroundSize = '300% 300%';
+  el.style.aspectRatio = String(FEED_AR[p.id] || 1);
+  el.style.setProperty('--ar', FEED_AR[p.id] || 1);
   el.style.backgroundPosition = `${(i % 3) * 50}% ${Math.floor(i / 3) * 50}%`;
 }
 
