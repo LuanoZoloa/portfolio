@@ -111,19 +111,24 @@ const nav = $('[data-nav]');
 const onScroll = () => nav.classList.toggle('is-solid', scrollY > 30);
 addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
-/* Cinta de logos (duplicada para el loop) */
-const track = $('[data-marquee]');
-const logoLink = p => {
-  const a = document.createElement('a');
-  a.href = `#${p.id}`; a.setAttribute('aria-label', p.name);
-  const img = document.createElement('img'); img.src = p.logo; img.alt = ''; img.loading = 'lazy';
-  a.append(img); return a;
-};
-[...PROJECTS, ...PROJECTS].forEach((p, i) => {
-  const a = logoLink(p);
-  if (i >= PROJECTS.length) { a.setAttribute('aria-hidden', 'true'); a.tabIndex = -1; }
-  track.append(a);
-});
+/* Muro animado del hero: columnas de publicaciones reales */
+const wall = $('[data-wall]');
+const COLS = 9, ROWS = PROJECTS.length;
+for (let c = 0; c < COLS; c++) {
+  const col = document.createElement('div'); col.className = 'wall-col';
+  const items = [];
+  for (let k = 0; k < 7; k++) {
+    const r = (c + k * 2) % ROWS, x = (c * 4 + k * 5) % 9;
+    items.push([x, r]);
+  }
+  [...items, ...items].forEach(([x, r]) => {
+    const t = document.createElement('i');
+    t.style.backgroundPosition = `${(x / 8) * 100}% ${(r / (ROWS - 1)) * 100}%`;
+    col.append(t);
+  });
+  col.style.animationDelay = `-${c * 7}s`;
+  wall.append(col);
+}
 
 /* Pestañas */
 const tabs = $('[data-tabs]');
@@ -191,9 +196,9 @@ function renderFeed(p) {
   views.classList.toggle('no-feed', !hasFeed);
   if (!hasFeed) { showView('web'); return; }
   const ig = p.ig;
-  $('[data-handle]').textContent = p.handle || p.name;
   $('[data-verified]').hidden = !ig.verified;
   $('[data-avatar]').src = p.logo;
+  $('[data-avatar2]').src = p.logo;
   $$('[data-stat]').forEach(el => { el.textContent = ig.stats[el.dataset.stat]; });
   $('[data-igname]').textContent = ig.name;
   $('[data-igcat]').textContent = ig.cat;
@@ -210,7 +215,7 @@ function renderFeed(p) {
     const t = document.createElement('span'); t.textContent = label;
     d.append(c, t); hl.append(d);
   });
-  $('.ig').scrollTop = 0;
+  $('.ig-scroll').scrollTop = 0;
   grid.replaceChildren();
   for (let i = 0; i < p.feed; i++) {
     const b = document.createElement('button'); b.type = 'button';
@@ -238,7 +243,8 @@ function select(i, fromUser) {
     t.setAttribute('aria-selected', String(j === i));
     t.tabIndex = j === i ? 0 : -1;
   });
-  $$('.tab', tabs)[i].scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: fromUser ? 'smooth' : 'auto' });
+  const tb = $$('.tab', tabs)[i];
+  tabs.scrollTo({ left: tb.offsetLeft - (tabs.clientWidth - tb.offsetWidth) / 2, behavior: fromUser ? 'smooth' : 'auto' });
 
   info.classList.remove('is-swapping'); void info.offsetWidth; info.classList.add('is-swapping');
   $('[data-name]').textContent = p.name;
