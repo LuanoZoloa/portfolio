@@ -118,14 +118,12 @@ const HERO_PICS = {
   'via-mare': [5, 3, 7, 1], 'termas': [1, 3, 5, 7], 'monte-pasubio': [8, 1, 4, 3],
   'las-barrancas': [4, 0, 2, 6], 'club-del-valle': [1, 5, 7, 3], 'niken': [7, 1, 3, 5]
 };
-const CAMS = [
-  { rx: 22, ry: -22, rz: 3, s: .92, ty: 2 },
-  { rx: 8, ry: 14, rz: -2, s: 1.02, ty: 0 },
-  { rx: 14, ry: -6, rz: 1, s: 1.1, ty: -2 },
-  { rx: 26, ry: 20, rz: -4, s: .95, ty: 3 }
-];
-function cam(k) {
-  const c = CAMS[k % CAMS.length];
+const CAMS = {
+  web: [{ rx: 30, ry: -14, rz: -16, s: 1.45, ty: 6 }, { rx: 24, ry: -20, rz: -12, s: 1.3, ty: 2 }],
+  ig: [{ rx: 26, ry: 16, rz: 14, s: 1.5, ty: 6 }, { rx: 20, ry: 22, rz: 10, s: 1.35, ty: 0 }]
+};
+function cam(mode, k) {
+  const c = CAMS[mode][k % 2];
   scene.style.setProperty('--rx', c.rx + 'deg'); scene.style.setProperty('--ry', c.ry + 'deg');
   scene.style.setProperty('--rz', c.rz + 'deg'); scene.style.setProperty('--s', c.s);
   scene.style.setProperty('--ty', c.ty + '%');
@@ -154,30 +152,94 @@ function dress(p) {
   });
 }
 const wait = ms => new Promise(r => setTimeout(r, ms));
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const PALETTE = ['#174A63', '#2E9CC4', '#C99A2E', '#14304D', '#B48A57', '#4F5D36', '#B9703F', '#0E2F4F', '#D9A23A', '#1B2560', '#B80C1E', '#213A2C', '#94804F', '#F3EEE5'];
+
+function bump(el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+
+/* Web: los bloques se mueven y cambian de tamaño hasta encontrar su lugar */
+function explore(root, strength) {
+  $$('.el', root).forEach((el, n) => {
+    el.style.transitionDelay = (n * 0.025) + 's';
+    el.style.transform = `translate(${rnd(-strength, strength)}%, ${rnd(-strength * 1.6, strength * 1.6)}%) scale(${rnd(.7, 1.35).toFixed(2)}, ${rnd(.6, 1.4).toFixed(2)})`;
+  });
+}
+function settle(root) {
+  $$('.el', root).forEach((el, n) => { el.style.transitionDelay = (n * 0.03) + 's'; el.style.transform = ''; });
+}
+
+/* Instagram: rotan fotos, colores de destacadas, publicaciones y botones */
+function varyIG() {
+  const p = pick(PROJECTS);
+  const b = pick($$('.b-grid b', build));
+  post(b, pick(PROJECTS).id, Math.floor(Math.random() * 9)); bump(b.parentElement);
+  const b2 = pick($$('.b-grid b', build));
+  post(b2, pick(PROJECTS).id, Math.floor(Math.random() * 9)); bump(b2.parentElement);
+  const hl = pick($$('.b-hl i', build));
+  hl.style.backgroundColor = pick(PALETTE);
+  const hb = $('b', hl), q = pick(PROJECTS);
+  if (q.ig) {
+    hb.style.backgroundImage = 'url(feeds/' + q.id + '-destacadas.webp)';
+    hb.style.backgroundSize = (q.ig.hl.length * 100) + '% 100%';
+    hb.style.backgroundPosition = (Math.floor(Math.random() * q.ig.hl.length) / Math.max(1, q.ig.hl.length - 1)) * 100 + '% 0';
+  }
+  bump(hl);
+  build.style.setProperty('--brand-b', p.color);
+  if (Math.random() < .35) { const av = $('.b-av b', build); av.style.backgroundImage = 'url(' + p.logo + ')'; bump(av.parentElement); }
+}
+
+function resetTo(mode, p, k) {
+  build.classList.add('reset', 'out');
+  build.classList.remove('s1', 's2', 's3', 'vary');
+  build.dataset.mode = mode;
+  $$('.el', build).forEach(el => { el.style.transform = ''; el.style.backgroundColor = ''; el.classList.remove('bump'); });
+  dress(p); cam(mode, k);
+  void build.offsetWidth;
+  build.classList.remove('reset');
+}
+
 async function runBuild() {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
     dress(PROJECTS[0]); build.classList.add('s1', 's2', 's3'); return;
   }
-  stagger();
   let n = 0;
   for (;;) {
     const p = PROJECTS[n % PROJECTS.length];
-    build.classList.add('reset');
-    build.classList.remove('s1', 's2', 's3');
-    dress(p); cam(n * 2);
-    void build.offsetWidth;
-    build.classList.remove('reset');
-    await wait(60);
-    build.classList.remove('out');
-    await wait(400);
-    build.classList.add('s1');           /* boceto */
-    await wait(2300); cam(n * 2 + 1);
-    build.classList.add('s2');           /* cambian de forma */
-    await wait(2000);
-    build.classList.add('s3');           /* diseño final */
-    await wait(4200);
+    const page = $('.b-page', build), screen = $('.b-screen', build);
+
+    /* --- La web se arma */
+    resetTo('web', p, 0);
+    await wait(60); build.classList.remove('out');
+    stagger(); build.classList.add('s1');          /* aparecen de arriba hacia abajo */
+    await wait(1500); cam('web', 1);
+    explore(page, 18);                              /* se desplazan y cambian de tamaño */
+    await wait(900);
+    build.classList.add('s2'); explore(page, 10);   /* toman forma */
+    await wait(900);
+    settle(page);                                   /* vuelven a su lugar con rebote */
+    await wait(1100);
+    build.classList.add('s3');                      /* diseño final */
+    await wait(3000);
     build.classList.add('out');
-    await wait(800);
+    await wait(700);
+
+    /* --- El Instagram se arma */
+    resetTo('ig', p, 0);
+    await wait(60); build.classList.remove('out');
+    stagger(); build.classList.add('s1');
+    await wait(1300); cam('ig', 1);
+    build.classList.add('s2');
+    await wait(500);
+    build.classList.add('s3', 'vary');
+    for (let t = 0; t < 12; t++) { varyIG(); await wait(230); }
+    build.classList.remove('vary');
+    $$('.b-hl i', build).forEach(el => { el.style.backgroundColor = ''; });
+    dress(p);
+    $$('.b-grid i, .b-hl i, .b-av', build).forEach((el, k) => setTimeout(() => bump(el), k * 40));
+    await wait(3000);
+    build.classList.add('out');
+    await wait(700);
     n++;
   }
 }

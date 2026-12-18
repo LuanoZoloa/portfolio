@@ -377,7 +377,7 @@ h2{font-size:clamp(32px,4.4vw,56px)}
 .build .b-hl b{background-repeat:no-repeat}
 .build.s3 .b-av,.build.s3 .b-logo{background-color:#fff}
 .build.s3 .b-logo b,.build.s3 .b-av b{background-size:contain;background-position:center;inset:12%}
-.hero-bg::after{background:radial-gradient(ellipse 60% 55% at center,rgba(10,12,15,.66) 0%,rgba(10,12,15,.42) 70%,rgba(10,12,15,.62) 100%)}
+.hero-bg::after{background:radial-gradient(ellipse 60% 55% at center,rgba(10,12,15,.74) 0%,rgba(10,12,15,.5) 70%,rgba(10,12,15,.66) 100%)}
 @media (max-width:720px){
   .b-scene{width:150vw}
 }
@@ -385,3 +385,18 @@ h2{font-size:clamp(32px,4.4vw,56px)}
   .build .el{transition:none}
   .b-scene{transition:none}
 }
+
+/* Hero v3: primer plano en diagonal, un dispositivo por vez */
+.b-scene{width:min(1100px,88vw);transition:transform 1.2s cubic-bezier(.45,.05,.25,1),opacity .7s ease}
+.b-drift{position:absolute;inset:0;transform-style:preserve-3d;animation:b-drift 9s ease-in-out infinite alternate}
+@keyframes b-drift{from{transform:translate3d(-2%,1.5%,0) rotateZ(-1deg)}to{transform:translate3d(2%,-1.5%,40px) rotateZ(1deg)}}
+.build[data-mode="web"] .b-phone,.build[data-mode="ig"] .b-browser{opacity:0;visibility:hidden}
+.build[data-mode="web"] .b-browser{left:0;top:0;width:100%}
+.build[data-mode="ig"] .b-phone{right:auto;left:50%;top:50%;bottom:auto;width:34%;transform:translate(-50%,-50%)}
+.build .el{transition:opacity .45s ease,transform .75s cubic-bezier(.34,1.56,.64,1),border-color .5s,background-color .5s,border-radius .7s}
+.build:not(.s1) .el{transform:scale(.4)}
+.build .el.bump{animation:b-bump .45s cubic-bezier(.34,1.56,.64,1)}
+@keyframes b-bump{0%{transform:scale(.82)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.build .b-hl i b{transition:opacity .25s}
+.build.vary .el b{transition:opacity .2s}
+.hero-title,.hero-sub{text-shadow:0 2px 30px rgba(0,0,0,.45)}
